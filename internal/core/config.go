@@ -2,13 +2,14 @@
 package core
 
 type Config struct {
-	Debug           bool           `json:"debug"`
-	IntervalMinutes int            `json:"interval_minutes"`
-	HTTP            HTTPConfig     `json:"http"`
-	Telegram        TelegramConfig `json:"telegram"`
-	Notifications   NotifyConfig   `json:"notifications"`
-	Log             LogConfig      `json:"log"`
-	Sources         []SourceConfig `json:"sources"`
+	Debug           bool           	`json:"debug"`
+	IntervalMinutes int            	`json:"interval_minutes"`
+	HTTP            HTTPConfig     	`json:"http"`
+	Telegram        TelegramConfig 	`json:"telegram"`
+	Notifications   NotifyConfig   	`json:"notifications"`
+	Log             LogConfig      	`json:"log"`
+	Sources         []SourceConfig 	`json:"sources"`
+	Charts 			[]ChartConfig 	`json:"charts"`
 }
 
 type LogConfig struct {
@@ -26,6 +27,7 @@ type HTTPConfig struct {
 type Recipient struct {
 	ChatID          string `json:"chat_id"`
 	IntervalMinutes int    `json:"interval_minutes"`
+	Charts          bool   `json:"charts"`
 }
 
 // in internal/core/config.go
@@ -54,4 +56,13 @@ type ItemConfig struct {
 	Icon    string `json:"icon"`
 	Slug    string `json:"slug"`
 	Enabled bool   `json:"enabled"`
+}
+
+type ChartConfig struct {
+	ID            string `json:"id"`
+	Title         string `json:"title"`
+	URL           string `json:"url"`
+	Chart         string `json:"chart"`
+	IntervalHours int    `json:"interval_hours"`
+	Enabled       bool   `json:"enabled"`
 }

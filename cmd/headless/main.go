@@ -81,6 +81,7 @@ func main() {
 			lastSent[r.ChatID] = now
 			core.Info("telegram sent: %s", sent)
 		}
+		runCharts(ctx, cfg, token)
 	}
 
 	run()

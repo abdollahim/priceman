@@ -66,7 +66,7 @@ func SendPhoto(token, chatID string, png []byte, caption string) error {
 	fw.Write(png)
 	mw.Close()
 
-	req, err := http.NewRequest(http.MethodPost, "https://api.telegram.org/bot"+token+"/sendPhoto", &buf)
+	req, err := http.NewRequest(http.MethodPost, "https://tapi.bale.ai/bot"+token+"/sendPhoto", &buf)
 	if err != nil {
 		return errors.New(strings.ReplaceAll(err.Error(), token, "***"))
 	}
