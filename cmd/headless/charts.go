@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"strings"
 	"time"
 
 	"pricewatch/internal/core"
@@ -43,6 +44,14 @@ func runCharts(ctx context.Context, cfg core.Config, token string) {
 	client := &http.Client{Timeout: time.Duration(cfg.HTTP.TimeoutSeconds) * time.Second}
 	now := time.Now()
 
+	// group -> charts that are due and fetched successfully
+	type due struct {
+		id, caption string
+		panel       notify.Panel
+	}
+	groups := map[string][]due{}
+	var order []string
+
 	for _, c := range cfg.Charts {
 		if !c.Enabled {
 			continue
@@ -51,32 +60,56 @@ func runCharts(ctx context.Context, cfg core.Config, token string) {
 		if last, ok := chartSent[c.ID]; ok && now.Sub(last) < interval {
 			continue
 		}
-
 		s, err := core.FetchSeries(ctx, client, cfg.HTTP, c.URL, c.Chart)
 		if err != nil {
 			core.Error("chart %s: %v", c.ID, err)
 			continue
 		}
+		g := c.Group
+		if g == "" {
+			g = c.ID
+		}
+		if _, ok := groups[g]; !ok {
+			order = append(order, g)
+		}
+		groups[g] = append(groups[g], due{
+			id: c.ID,
+			caption: fmt.Sprintf("avg %.0f | today %.0f (%+.2f%%)", s.Average, s.Today, s.DiffPct),
+			panel:   notify.Panel{Title: c.Title, Points: s.Points},
+		})
+	}
 
-		png, err := notify.RenderChart(s.Points, 900, 450)
+	for _, g := range order {
+		items := groups[g]
+		panels := make([]notify.Panel, len(items))
+		var parts []string
+		for i, it := range items {
+			panels[i] = it.panel
+			parts = append(parts, it.id)
+		}
+		png, err := notify.RenderGrid(panels, 600, 300)
 		if err != nil {
-			core.Error("chart %s render: %v", c.ID, err)
+			core.Error("chart group %s render: %v", g, err)
 			continue
 		}
-		caption := fmt.Sprintf("%s | avg %.0f | today %.0f (%+.2f%%)",
-			c.Title, s.Average, s.Today, s.DiffPct)
+		caption := ""
+		for _, it := range items {
+			caption += it.panel.Title + ": " + it.caption + "\n"
+		}
 
 		sentAny := false
 		for _, r := range targets {
 			if err := sendPhotoRetry(token, r.ChatID, png, caption, 3); err != nil {
-				core.Error("chart %s to %s: %v", c.ID, r.ChatID, err)
+				core.Error("chart group %s to %s: %v", g, r.ChatID, err)
 				continue
 			}
 			sentAny = true
-			core.Info("chart sent: %s to %s", c.ID, r.ChatID)
+			core.Info("chart group sent: %s (%s) to %s", g, strings.Join(parts, ","), r.ChatID)
 		}
 		if sentAny {
-			chartSent[c.ID] = now
+			for _, it := range items {
+				chartSent[it.id] = now
+			}
 		}
 	}
 }

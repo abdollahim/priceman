@@ -11,11 +11,10 @@
   "telegram": {
     "enabled": true,
     "recipients": [
-      {"chat_id": "XXXXXXXXXX", "interval_minutes": 30},
-      {"chat_id": "XXXXXXXXXX", "interval_minutes": 60}
+      {"chat_id": "XXXXXXXX", "interval_minutes": 30, "charts": true}
     ],
     "token_env": "TELEGRAM_TOKEN",
-    "token": "XXXXXXXX:XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+    "token": "XXXXXXXX:XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
   },
   "notifications": {
     "desktop_on_change": true
@@ -82,5 +81,11 @@
         {"id": "xmr",  "label": "XMR",  "icon": "ɱ",  "slug": "crypto-monero",    "enabled": true}
       ]
     }
+  ],
+  "charts": [
+    {"id": "btc-6m", "group": "btc", "title": "6 months", "url": "https://www.tgju.org/profile/crypto-bitcoin/performance", "chart": "chart-6",  "interval_hours": 24, "enabled": true},
+    {"id": "btc-3m", "group": "btc", "title": "3 months", "url": "https://www.tgju.org/profile/crypto-bitcoin/performance", "chart": "chart-3",  "interval_hours": 24, "enabled": true},
+    {"id": "btc-1m", "group": "btc", "title": "1 month",  "url": "https://www.tgju.org/profile/crypto-bitcoin/performance", "chart": "chart-30", "interval_hours": 24, "enabled": true},
+    {"id": "btc-2w", "group": "btc", "title": "2 weeks",  "url": "https://www.tgju.org/profile/crypto-bitcoin/performance", "chart": "chart-15", "interval_hours": 24, "enabled": true}
   ]
 }

@@ -60,6 +60,7 @@ type ItemConfig struct {
 
 type ChartConfig struct {
 	ID            string `json:"id"`
+	Group         string `json:"group"`
 	Title         string `json:"title"`
 	URL           string `json:"url"`
 	Chart         string `json:"chart"`
