@@ -1,0 +1,15 @@
+[Unit]
+Description=Pricewatch Telegram notifier
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/opt/pricewatch
+ExecStart=/opt/pricewatch/pricewatch-headless
+Restart=on-failure
+RestartSec=30
+# Keep the token out of the unit file if you use an env var:
+# Environment=TELEGRAM_TOKEN=...
+
+[Install]
+WantedBy=multi-user.target

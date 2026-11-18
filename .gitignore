@@ -1,0 +1,17 @@
+# secrets and local config
+config.json
+*.env
+
+# binaries
+*.exe
+pricewatch-headless
+pricewatch-headless-linux
+
+# logs
+logs/
+*.log
+
+# Go and IDE
+/vendor/
+.idea/
+.vscode/

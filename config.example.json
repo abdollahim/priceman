@@ -1,0 +1,86 @@
+{
+  "debug": true,
+  "log": { "enabled": false, "path": "/var/log/pricewatch/service.log" },
+  "interval_minutes": 10,
+  "http": {
+    "timeout_seconds": 60,
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+    "accept_language": "fa,en;q=0.8",
+    "max_body_bytes": 10485760
+  },
+  "telegram": {
+    "enabled": true,
+    "recipients": [
+      {"chat_id": "XXXXXXXXXX", "interval_minutes": 30},
+      {"chat_id": "XXXXXXXXXX", "interval_minutes": 60}
+    ],
+    "token_env": "TELEGRAM_TOKEN",
+    "token": "XXXXXXXX:XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+  },
+  "notifications": {
+    "desktop_on_change": true
+  },
+  "sources": [
+    {
+      "name": "currency",
+      "title": "ارز",
+      "url": "https://www.tgju.org/currency",
+      "kind": "range",
+      "items": [
+        {"id": "usd",  "label": "دلار آمریکا - USD",  "icon": "🇺🇸", "slug": "price_dollar_rl", "enabled": true},
+        {"id": "cad",  "label": "دلار کانادا - CAD",   "icon": "🇨🇦", "slug": "price_cad",       "enabled": true},
+        {"id": "aud",  "label": "دلار استرالیا - AUD", "icon": "🇦🇺", "slug": "price_aud",       "enabled": true},
+        {"id": "eur",  "label": "یورو اروپا - EUR",    "icon": "🇪🇺", "slug": "price_eur",       "enabled": true},
+        {"id": "gbp",  "label": "پوند انگلیس - GBP",   "icon": "🇬🇧", "slug": "price_gbp",       "enabled": true},
+        {"id": "aed",  "label": "درهم امارات - AED",   "icon": "🇦🇪", "slug": "price_aed",       "enabled": true},
+        {"id": "try",  "label": "لیر ترکیه - TRY",     "icon": "🇹🇷", "slug": "price_try",       "enabled": true}
+      ]
+    },
+    {
+      "name": "gold",
+      "title": "طلا و نقره",
+      "url": "https://www.tgju.org/gold-chart",
+      "kind": "range",
+      "items": [
+        {"id": "gold18",    "label": "طلای عیار ۱۸ - GOLD", "icon": "🥇", "slug": "geram18",     "enabled": true},
+        {"id": "gold24",    "label": "طلای ۲۴ عیار",        "icon": "🥇", "slug": "geram24",     "enabled": false},
+        {"id": "gold740",   "label": "طلای ۷۴۰",            "icon": "🥇", "slug": "gold_740k",   "enabled": false},
+        {"id": "gold_used", "label": "طلای دست دوم",        "icon": "🥇", "slug": "gold_mini_size", "enabled": false},
+        {"id": "silver999", "label": "نقره عیار ۹۹۹ - SILVER", "icon": "🥈", "slug": "silver_999", "enabled": true},
+        {"id": "silver925", "label": "نقره ۹۲۵",            "icon": "🥈", "slug": "silver_925",  "enabled": false}
+      ]
+    },
+    {
+      "name": "coin",
+      "title": "سکه",
+      "url": "https://www.tgju.org/coin",
+      "kind": "range",
+      "items": [
+        {"id": "emami",  "label": "سکه امامی - EMAMI",        "icon": "🟡", "slug": "sekee",  "enabled": true},
+        {"id": "bahar",  "label": "سکه بهار آزادی - BAHAR",   "icon": "🟡", "slug": "sekeb",  "enabled": true},
+        {"id": "nim",    "label": "نیم سکه - NIM",            "icon": "🟡", "slug": "nim",    "enabled": true},
+        {"id": "rob",    "label": "ربع سکه - ROB",            "icon": "🟡", "slug": "rob",    "enabled": true},
+        {"id": "gerami", "label": "سکه گرمی - GERAMI",        "icon": "🟡", "slug": "gerami", "enabled": true}
+      ]
+    },
+    {
+      "name": "crypto",
+      "title": "ارز دیجیتال",
+      "url": "https://www.tgju.org/crypto",
+      "kind": "crypto",
+      "items": [
+        {"id": "btc",  "label": "BTC",  "icon": "₿",  "slug": "crypto-bitcoin",   "enabled": true},
+        {"id": "eth",  "label": "ETH",  "icon": "Ξ",  "slug": "crypto-ethereum",  "enabled": true},
+        {"id": "usdt", "label": "USDT", "icon": "💵", "slug": "crypto-tether",    "enabled": true},
+        {"id": "bnb",  "label": "BNB",  "icon": "🔶", "slug": "crypto-bnb",       "enabled": true},
+        {"id": "xrp",  "label": "XRP",  "icon": "✕",  "slug": "crypto-xrp",       "enabled": true},
+        {"id": "sol",  "label": "SOL",  "icon": "◎",  "slug": "crypto-solana",    "enabled": true},
+        {"id": "usdc", "label": "USDC", "icon": "💲", "slug": "crypto-usd-coin",  "enabled": true},
+        {"id": "trx",  "label": "TRX",  "icon": "🔺", "slug": "crypto-tron",      "enabled": true},
+        {"id": "doge", "label": "DOGE", "icon": "🐕", "slug": "crypto-dogecoin",  "enabled": true},
+        {"id": "zec",  "label": "ZEC",  "icon": "ⓩ",  "slug": "crypto-zcash",     "enabled": true},
+        {"id": "xmr",  "label": "XMR",  "icon": "ɱ",  "slug": "crypto-monero",    "enabled": true}
+      ]
+    }
+  ]
+}
