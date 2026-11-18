@@ -1,10 +1,12 @@
 package notify
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"mime/multipart"
 	"net/http"
 	"net/url"
 	"strings"
@@ -49,4 +51,35 @@ func Send(token, chatID, text string) (string, error) {
 	}
 	return fmt.Sprintf("message_id=%d chat_id=%d chat_type=%s title=%q",
 		r.Result.MessageID, r.Result.Chat.ID, r.Result.Chat.Type, r.Result.Chat.Title), nil
+}
+
+// SendPhoto uploads a PNG with a caption to one chat.
+func SendPhoto(token, chatID string, png []byte, caption string) error {
+	var buf bytes.Buffer
+	mw := multipart.NewWriter(&buf)
+	mw.WriteField("chat_id", chatID)
+	mw.WriteField("caption", caption)
+	fw, err := mw.CreateFormFile("photo", "chart.png")
+	if err != nil {
+		return err
+	}
+	fw.Write(png)
+	mw.Close()
+
+	req, err := http.NewRequest(http.MethodPost, "https://api.telegram.org/bot"+token+"/sendPhoto", &buf)
+	if err != nil {
+		return errors.New(strings.ReplaceAll(err.Error(), token, "***"))
+	}
+	req.Header.Set("Content-Type", mw.FormDataContentType())
+
+	resp, err := tgClient.Do(req)
+	if err != nil {
+		return errors.New(strings.ReplaceAll(err.Error(), token, "***"))
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("telegram photo status %d: %s", resp.StatusCode, body)
+	}
+	return nil
 }

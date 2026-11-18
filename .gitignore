@@ -2,6 +2,9 @@
 config.json
 *.env
 
+# build output
+/dist/
+
 # binaries
 *.exe
 pricewatch-headless
@@ -15,3 +18,5 @@ logs/
 /vendor/
 .idea/
 .vscode/
+
+*_test.png

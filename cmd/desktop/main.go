@@ -32,6 +32,8 @@ var groupColor = map[string]color.Color{
 // lastValues remembers the previous value per item, for change notifications.
 var lastValues = map[string]float64{}
 
+var version = "dev"
+
 func main() {
 	cfg, err := core.LoadConfig("config.json")
 	if err != nil {
@@ -45,7 +47,7 @@ func main() {
 		os.Exit(1)
 	}
 	defer logFile.Close()
-	core.Info("desktop starting, interval=%dm", cfg.IntervalMinutes)
+	core.Info("desktop starting version %s, interval=%dm", version, cfg.IntervalMinutes)
 
 	titles := map[string]string{}
 	for _, s := range cfg.Sources {
@@ -53,7 +55,7 @@ func main() {
 	}
 
 	a := app.NewWithID("com.pricewatch.desktop")
-	w := a.NewWindow("Pricewatch")
+	w := a.NewWindow("Pricewatch " + version)
 	w.Resize(fyne.NewSize(960, 720))
 
 	status := widget.NewLabel("Loading...")

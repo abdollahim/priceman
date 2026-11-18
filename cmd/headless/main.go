@@ -12,6 +12,8 @@ import (
 	"pricewatch/internal/notify"
 )
 
+var version = "dev"
+
 func main() {
 	cfg, err := core.LoadConfig("config.json")
 	if err != nil {
@@ -26,7 +28,7 @@ func main() {
 		os.Exit(1)
 	}
 	defer logFile.Close()
-	core.Info("service starting, interval=%dm debug=%v log=%v", cfg.IntervalMinutes, cfg.Debug, cfg.Log.Enabled)
+	core.Info("service starting version %s, interval=%dm debug=%v log=%v", version, cfg.IntervalMinutes, cfg.Debug, cfg.Log.Enabled)
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
