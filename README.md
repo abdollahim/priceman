@@ -18,6 +18,8 @@ Desktop (Windows, needs gcc/MinGW-w64 for cgo):
 Headless (Linux server, no cgo):
 
     GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -ldflags "-s -w" -o pricewatch-headless ./cmd/headless
+    
+golang.org/x/image is required and is fetched automatically by go build.
 
 ## Configuration
 Copy `config.example.json` to `config.json` and fill in:

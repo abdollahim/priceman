@@ -3,9 +3,14 @@
 All notable changes to this project are documented here.
 Format follows Keep a Changelog; versions follow Semantic Versioning.
 
-## [0.5.0] - in progress
+## [0.5.0] - 2026-11-18
 ### Added
-- Performance charts for crypto, sent to Telegram as photos (planned)
+- Performance charts for BTC (6 months, 3 months, 1 month, 2 weeks), sent to Telegram as photos
+- Per-recipient `charts` flag to enable or disable chart delivery
+- Chart retries on Telegram upload errors, with a delivery-based interval
+- Chart rendering with price and date axis labels (uses golang.org/x/image)
+### Changed
+- Chart interval is set only after a successful delivery
 
 ## [0.4.0]
 ### Added
