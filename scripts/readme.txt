@@ -1,0 +1,2 @@
+usage:
+powershell -ExecutionPolicy Bypass -File scripts/build.ps1
