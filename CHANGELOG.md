@@ -3,6 +3,11 @@
 All notable changes to this project are documented here.
 Format follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.6.0] - 2026-11-18
+### Added
+- Charts combined into a 2x2 grid image per group, with one caption per panel
+- `group` field for chart config
+
 ## [0.5.0] - 2026-11-18
 ### Added
 - Performance charts for BTC (6 months, 3 months, 1 month, 2 weeks), sent to Telegram as photos
