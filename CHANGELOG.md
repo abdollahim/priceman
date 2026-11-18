@@ -1,0 +1,42 @@
+# Changelog
+
+All notable changes to this project are documented here.
+Format follows Keep a Changelog; versions follow Semantic Versioning.
+
+## [0.5.0] - in progress
+### Added
+- Performance charts for crypto, sent to Telegram as photos (planned)
+
+## [0.4.0]
+### Added
+- Multiple Telegram recipients with per-recipient `interval_minutes`
+- 24h low and high for crypto items
+- Crypto coins ZEC and XMR
+- Retry on HTTP 5xx responses from source pages
+### Changed
+- Telegram config uses `recipients` instead of `chat_id`
+- Notification text shortened to a single line
+
+## [0.3.0]
+### Added
+- Fyne desktop window with sections, English labels, Latin digits
+- Per-item icons: flags, gold and coin vectors, crypto circles
+- Refresh button with busy state and cooldown
+- System tray with Show/Refresh/Quit, hide on close
+- Windows notifications on value change
+### Changed
+- Layout switched from RTL attempt to English LTR
+
+## [0.2.0]
+### Added
+- Telegram message formatter and sender
+- Message footer with update and next-run times
+- Headless loop with systemd-ready shutdown on SIGTERM
+- File logging with `debug` and `log.enabled` as independent switches
+
+## [0.1.0]
+### Added
+- Fetch source pages in memory and parse rows by `data-market-nameslug`
+- Persian and Latin digit normalization
+- Currency, gold, silver, coin and crypto sources from config
+- Debug logging per step
