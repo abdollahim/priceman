@@ -11,26 +11,48 @@ import (
 	"pricewatch/internal/notify"
 )
 
-// chartSent remembers when each chart was last delivered, so each one follows its own interval.
-var chartSent = map[string]time.Time{}
+// lastSlot is the last chart slot (YYYY-MM-DD HH:MM) that was processed.
+var lastSlot string
 
-// sendPhotoRetry retries a photo upload with a growing pause between attempts.
-func sendPhotoRetry(token, chatID string, png []byte, caption string, attempts int) error {
-	var err error
-	for i := 1; i <= attempts; i++ {
-		err = notify.SendPhoto(token, chatID, png, caption)
-		if err == nil {
-			return nil
-		}
-		core.Info("chart send to %s attempt %d/%d failed: %v", chatID, i, attempts, err)
-		if i < attempts {
-			time.Sleep(time.Duration(i*5) * time.Second)
+// dueSlot returns the scheduled time that is due now and not yet processed, if any.
+func dueSlot(now time.Time, times []string) (string, bool) {
+	hhmm := now.Format("15:04")
+	for _, t := range times {
+		if t == hhmm {
+			slot := now.Format("2006-01-02") + " " + t
+			if slot != lastSlot {
+				return slot, true
+			}
 		}
 	}
-	return err
+	return "", false
 }
 
-func runCharts(ctx context.Context, cfg core.Config, token string) {
+// chartTick is called once per minute by the main loop.
+func chartTick(ctx context.Context, cfg core.Config, token string) {
+	cs := cfg.ChartSchedule
+	if !cs.Enabled || len(cs.Times) == 0 {
+		return
+	}
+	loc := time.Local
+	if cs.Timezone != "" {
+		if l, err := time.LoadLocation(cs.Timezone); err == nil {
+			loc = l
+		} else {
+			core.Error("chart schedule: bad timezone %q: %v", cs.Timezone, err)
+		}
+	}
+	slot, ok := dueSlot(time.Now().In(loc), cs.Times)
+	if !ok {
+		return
+	}
+	core.Info("chart slot %s: sending charts", slot)
+	sendCharts(ctx, cfg, token)
+	lastSlot = slot
+}
+
+// sendCharts fetches every enabled chart and sends one grid per group.
+func sendCharts(ctx context.Context, cfg core.Config, token string) {
 	var targets []core.Recipient
 	for _, r := range cfg.Telegram.Recipients {
 		if r.Charts {
@@ -42,7 +64,6 @@ func runCharts(ctx context.Context, cfg core.Config, token string) {
 	}
 
 	client := &http.Client{Timeout: time.Duration(cfg.HTTP.TimeoutSeconds) * time.Second}
-	now := time.Now()
 
 	type due struct {
 		id, line string
@@ -54,10 +75,6 @@ func runCharts(ctx context.Context, cfg core.Config, token string) {
 
 	for _, c := range cfg.Charts {
 		if !c.Enabled {
-			continue
-		}
-		interval := time.Duration(c.IntervalHours) * time.Hour
-		if last, ok := chartSent[c.ID]; ok && now.Sub(last) < interval {
 			continue
 		}
 		s, err := core.FetchSeries(ctx, client, cfg.HTTP, c.URL, c.Chart)
@@ -92,7 +109,6 @@ func runCharts(ctx context.Context, cfg core.Config, token string) {
 			ids[i] = it.id
 			lines[i] = it.line
 		}
-
 		title := groupTitle[g]
 		if title == "" {
 			title = g
@@ -105,19 +121,28 @@ func runCharts(ctx context.Context, cfg core.Config, token string) {
 		}
 		caption := title + "\n" + strings.Join(lines, "\n")
 
-		sentAny := false
 		for _, r := range targets {
 			if err := sendPhotoRetry(token, r.ChatID, png, caption, 3); err != nil {
 				core.Error("chart group %s to %s: %v", g, r.ChatID, err)
 				continue
 			}
-			sentAny = true
 			core.Info("chart group sent: %s (%s) to %s", g, strings.Join(ids, ","), r.ChatID)
 		}
-		if sentAny {
-			for _, it := range items {
-				chartSent[it.id] = now
-			}
+	}
+}
+
+// sendPhotoRetry is unchanged from before.
+func sendPhotoRetry(token, chatID string, png []byte, caption string, attempts int) error {
+	var err error
+	for i := 1; i <= attempts; i++ {
+		err = notify.SendPhoto(token, chatID, png, caption)
+		if err == nil {
+			return nil
+		}
+		core.Info("chart send to %s attempt %d/%d failed: %v", chatID, i, attempts, err)
+		if i < attempts {
+			time.Sleep(time.Duration(i*5) * time.Second)
 		}
 	}
+	return err
 }

@@ -81,10 +81,28 @@ func main() {
 			lastSent[r.ChatID] = now
 			core.Info("telegram sent: %s", sent)
 		}
-		runCharts(ctx, cfg, token)
 	}
 
 	run()
+	// Checks once a minute whether a chart slot is due.
+	go func() {
+		t := time.NewTicker(time.Minute)
+		defer t.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-t.C:
+				token := cfg.Telegram.Token
+				if token == "" {
+					token = os.Getenv(cfg.Telegram.TokenEnv)
+				}
+				if token != "" {
+					chartTick(ctx, cfg, token)
+				}
+			}
+		}
+	}()
 	ticker := time.NewTicker(time.Duration(cfg.IntervalMinutes) * time.Minute)
 	defer ticker.Stop()
 	for {

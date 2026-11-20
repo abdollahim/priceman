@@ -58,6 +58,12 @@ type ItemConfig struct {
 	Enabled bool   `json:"enabled"`
 }
 
+type ChartSchedule struct {
+	Enabled bool     `json:"enabled"`
+	Times   []string `json:"times"`   // local time, "HH:MM"
+	Timezone string  `json:"timezone"` // optional, e.g. "Asia/Tehran"; empty = local
+}
+
 type ChartConfig struct {
 	ID            string `json:"id"`
 	Group         string `json:"group"`
@@ -65,6 +71,6 @@ type ChartConfig struct {
 	Title         string `json:"title"`
 	URL           string `json:"url"`
 	Chart         string `json:"chart"`
-	IntervalHours int    `json:"interval_hours"`
+	ChartSchedule ChartSchedule `json:"chart_schedule"`
 	Enabled       bool   `json:"enabled"`
 }

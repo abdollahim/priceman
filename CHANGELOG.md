@@ -3,6 +3,11 @@
 All notable changes to this project are documented here.
 Format follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.8.0] - 2026-11-18
+### Changed
+- Charts are sent on a fixed daily schedule (`chart_schedule.times`) instead of per-chart intervals
+- `interval_hours` removed from chart config
+
 ## [0.7.0] - 2026-11-18
 ### Added
 - Gold 18k performance charts (6 months, 3 months, 1 month, 2 weeks) as a 2x2 grid
