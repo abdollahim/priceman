@@ -1,6 +1,6 @@
 # scripts/build.ps1 - run from the project root
 $ErrorActionPreference = "Stop"
-$version = "0.5.0"
+$version = "0.8.0"
 $dist = "dist"
 New-Item -ItemType Directory -Force -Path $dist | Out-Null
 

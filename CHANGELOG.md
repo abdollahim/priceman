@@ -3,6 +3,13 @@
 All notable changes to this project are documented here.
 Format follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.9.0] - 2026-11-18
+### Changed
+- Price messages are sent on clock-aligned slots per recipient (for example 60 minutes at 08:00, 09:00, 10:00)
+- Fetching from tgju and sending to Telegram are separate: data is fetched on `interval_minutes`, and the latest snapshot is sent on each recipient's slot
+### Fixed
+- Price messages no longer drift from the startup time (for example 07:04, 08:04)
+
 ## [0.8.0] - 2026-11-18
 ### Changed
 - Charts are sent on a fixed daily schedule (`chart_schedule.times`) instead of per-chart intervals
