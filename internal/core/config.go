@@ -10,6 +10,7 @@ type Config struct {
 	Log             LogConfig      	`json:"log"`
 	Sources         []SourceConfig 	`json:"sources"`
 	Charts 			[]ChartConfig 	`json:"charts"`
+	ChartSchedule 	ChartSchedule `json:"chart_schedule"`
 }
 
 type LogConfig struct {
@@ -71,6 +72,5 @@ type ChartConfig struct {
 	Title         string `json:"title"`
 	URL           string `json:"url"`
 	Chart         string `json:"chart"`
-	ChartSchedule ChartSchedule `json:"chart_schedule"`
 	Enabled       bool   `json:"enabled"`
 }
