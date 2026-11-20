@@ -39,15 +39,22 @@ func RenderChart(pts []core.Point, w, h int) ([]byte, error) {
 	return encodePNG(img)
 }
 
-// RenderGrid draws panels in two columns as one PNG.
+const headerH = 30
+
+// RenderGrid draws panels in two columns under a title header, as one PNG.
 // Each panel is cellW x cellH pixels. Panels with fewer than two points are skipped.
-func RenderGrid(panels []Panel, cellW, cellH int) ([]byte, error) {
+func RenderGrid(title string, panels []Panel, cellW, cellH int) ([]byte, error) {
 	if len(panels) == 0 {
 		return nil, errors.New("no panels")
 	}
 	const cols = 2
 	rows := (len(panels) + cols - 1) / cols
-	img := newCanvas(cols*cellW, rows*cellH)
+	img := newCanvas(cols*cellW, headerH+rows*cellH)
+
+	if title != "" {
+		drawText(img, 12, 20, title, colText)
+	}
+	hline(img, 0, cols*cellW-1, headerH-1, colGrid)
 
 	drawn := 0
 	for i, p := range panels {
@@ -55,7 +62,7 @@ func RenderGrid(panels []Panel, cellW, cellH int) ([]byte, error) {
 			continue
 		}
 		x := (i % cols) * cellW
-		y := (i / cols) * cellH
+		y := headerH + (i/cols)*cellH
 		drawPanel(img, image.Rect(x, y, x+cellW, y+cellH), p.Points, p.Title)
 		drawn++
 	}

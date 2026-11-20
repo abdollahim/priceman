@@ -3,6 +3,11 @@
 All notable changes to this project are documented here.
 Format follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.7.0] - 2026-11-18
+### Added
+- Gold 18k performance charts (6 months, 3 months, 1 month, 2 weeks) as a 2x2 grid
+- `group_title` for chart groups, shown as a header on the grid image
+
 ## [0.6.0] - 2026-11-18
 ### Added
 - Charts combined into a 2x2 grid image per group, with one caption per panel
