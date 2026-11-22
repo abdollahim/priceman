@@ -8,17 +8,21 @@ import (
 	"pricewatch/internal/core"
 )
 
-// FormatCars builds one message listing the cars, cheapest first.
-func FormatCars(cars []core.Car, now time.Time) string {
+// FormatCars builds one message for a slice of cars.
+// startIndex is the 1-based number of the first car, so numbering continues across messages.
+// header controls whether the title line is included.
+func FormatCars(cars []core.Car, now time.Time, startIndex int, header bool) string {
 	var b strings.Builder
-	b.WriteString("*قیمت خودرو - ارزان‌ترین‌ها*\n")
-	fmt.Fprintf(&b, "%s\n\n", now.Format("2006-01-02 15:04"))
+	if header {
+		b.WriteString("*قیمت خودرو - ارزان‌ترین‌ها*\n")
+		fmt.Fprintf(&b, "%s\n\n", now.Format("2006-01-02 15:04"))
+	}
 
 	for i, c := range cars {
 		if i > 0 {
 			b.WriteString("\n")
 		}
-		fmt.Fprintf(&b, "🚗 *%d. %s*\n", i+1, stripMD(c.Title))
+		fmt.Fprintf(&b, "🚗 *%d. %s*\n", startIndex+i, stripMD(c.Title))
 		fmt.Fprintf(&b, "📅 %s | ⛽ %s | ⚙️ %s\n", stripMD(c.Year), stripMD(c.Fuel), stripMD(c.Gearbox))
 		fmt.Fprintf(&b, "🆕 %s", c.Condition)
 		if c.BodyType != "" {

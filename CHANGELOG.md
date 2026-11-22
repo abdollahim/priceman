@@ -8,6 +8,8 @@ Format follows Keep a Changelog; versions follow Semantic Versioning.
 - Prices, charts and cars are fetched together in one cycle on `interval_minutes`, and logged as one snapshot
 - Scheduled chart and car messages are sent from the latest snapshot and never trigger a fetch
 - A failed source keeps its previous data in the snapshot
+### Fixed
+- Long car lists are split into messages of 10 cars, numbered continuously, to stay under Telegram's length limit
 
 ## [0.10.0] - 2026-11-22
 ### Added

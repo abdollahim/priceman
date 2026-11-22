@@ -5,13 +5,25 @@ import (
 	"pricewatch/internal/notify"
 )
 
-// sendCarsSnapshot formats the stored car list and sends it to one chat.
+const carsPerMessage = 10
+
+// sendCarsSnapshot splits the stored car list into messages of carsPerMessage items
+// and sends them in order. Numbering continues across messages.
 func sendCarsSnapshot(token, chatID string, s Snapshot) {
-	msg := notify.FormatCars(s.Cars, s.FetchedAt)
-	sent, err := notify.Send(token, chatID, msg)
-	if err != nil {
-		core.Error("cars to %s: %v", chatID, err)
-		return
+	total := len(s.Cars)
+	for start := 0; start < total; start += carsPerMessage {
+		end := start + carsPerMessage
+		if end > total {
+			end = total
+		}
+		chunk := s.Cars[start:end]
+		msg := notify.FormatCars(chunk, s.FetchedAt, start+1, start == 0)
+
+		sent, err := notify.Send(token, chatID, msg)
+		if err != nil {
+			core.Error("cars part %d-%d to %s: %v", start+1, end, chatID, err)
+			return
+		}
+		core.Info("cars sent: %d-%d of %d to %s (%s)", start+1, end, total, chatID, sent)
 	}
-	core.Info("cars sent: %d items to %s (%s)", len(s.Cars), chatID, sent)
 }
