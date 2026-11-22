@@ -6,21 +6,29 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"sort"
+	"strings"
 )
 
 const carBase = "https://www.digikalacars.com"
 
 // Car is one listing from the digikalacars catalog API.
 type Car struct {
-	Title   string
-	Year    string
-	Fuel    string
-	Gearbox string
-	Checks  []string
-	Price   float64 // toman, 0 = not listed
-	Was     float64 // regular price when discounted, 0 = none
-	Promise string
-	Link    string
+	Title       string
+	Year        string
+	Fuel        string
+	Gearbox     string
+	Condition   string // خودرو نو
+	Checks      []string
+	Price       float64
+	Was         float64
+	Delivery    string // تحویل ۵ روزه, filled once the field name is known
+	Link        string
+	Stock       int
+	BodyType    string
+	Seating     string
+	Colors      []string
+	DiscountEnd string
 }
 
 type carAPIResponse struct {
@@ -28,15 +36,22 @@ type carAPIResponse struct {
 }
 
 type carAPIItem struct {
-	Subtitle     string  `json:"subtitle"`
-	Year         int     `json:"year"`
-	FuelType     string  `json:"fuel_type"`
-	Transmission string  `json:"transmission"`
-	Href         string  `json:"href"`
-	PriceMin     float64 `json:"price_min"`
-	RegularPrice float64 `json:"regular_price"`
-	InStock      bool    `json:"in_stock"`
-	Highlights   []struct {
+	Subtitle       string  `json:"subtitle"`
+	Year           int     `json:"year"`
+	FuelType       string  `json:"fuel_type"`
+	Transmission   string  `json:"transmission"`
+	Href           string  `json:"href"`
+	PriceMin       float64 `json:"price_min"`
+	RegularPrice   float64 `json:"regular_price"`
+	InStock        bool    `json:"in_stock"`
+	Available      int     `json:"available"`
+	BodyType       string  `json:"body_type"`
+	Seating        string  `json:"seating"`
+	DiscountEndsAt string  `json:"discount_ends_at"`
+	Colors         []struct {
+		Name string `json:"name"`
+	} `json:"colors"`
+	Highlights []struct {
 		Label string `json:"label"`
 	} `json:"highlights"`
 }
@@ -76,18 +91,38 @@ func FetchCars(ctx context.Context, client *http.Client, hc HTTPConfig, url stri
 		return nil, fmt.Errorf("decode json: %w", err)
 	}
 
+	var raw struct {
+		Items []map[string]any `json:"items"`
+	}
+	if json.Unmarshal(body, &raw) == nil && len(raw.Items) > 0 {
+		keys := make([]string, 0, len(raw.Items[0]))
+		for k := range raw.Items[0] {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		dbg("cars: item keys: %s", strings.Join(keys, ","))
+	}
+
 	cars := make([]Car, 0, len(api.Items))
 	for _, it := range api.Items {
 		if !it.InStock {
 			continue
 		}
 		c := Car{
-			Title:   it.Subtitle,
-			Year:    fmt.Sprint(it.Year),
-			Fuel:    it.FuelType,
-			Gearbox: it.Transmission,
-			Price:   it.PriceMin,
-			Link:    carBase + it.Href,
+			Title:       it.Subtitle,
+			Year:        fmt.Sprint(it.Year),
+			Fuel:        it.FuelType,
+			Gearbox:     it.Transmission,
+			Condition:   "خودرو نو",
+			Price:       it.PriceMin,
+			Link:        carBase + it.Href,
+			Stock:       it.Available,
+			BodyType:    it.BodyType,
+			Seating:     it.Seating,
+			DiscountEnd: it.DiscountEndsAt,
+		}
+		for _, col := range it.Colors {
+			c.Colors = append(c.Colors, col.Name)
 		}
 		if it.RegularPrice > it.PriceMin {
 			c.Was = it.RegularPrice
