@@ -3,6 +3,12 @@
 All notable changes to this project are documented here.
 Format follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.11.0] - 2026-11-23
+### Changed
+- Prices, charts and cars are fetched together in one cycle on `interval_minutes`, and logged as one snapshot
+- Scheduled chart and car messages are sent from the latest snapshot and never trigger a fetch
+- A failed source keeps its previous data in the snapshot
+
 ## [0.10.0] - 2026-11-22
 ### Added
 - Daily car price list from the digikalacars catalog API, cheapest first, sent at configured times
