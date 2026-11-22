@@ -3,6 +3,7 @@ package main
 import (
 	"pricewatch/internal/core"
 	"pricewatch/internal/notify"
+	"time"
 )
 
 const carsPerMessage = 10
@@ -19,11 +20,28 @@ func sendCarsSnapshot(token, chatID string, s Snapshot) {
 		chunk := s.Cars[start:end]
 		msg := notify.FormatCars(chunk, s.FetchedAt, start+1, start == 0)
 
-		sent, err := notify.Send(token, chatID, msg)
+		sent, err := sendTextRetry(token, chatID, msg, 3)
 		if err != nil {
 			core.Error("cars part %d-%d to %s: %v", start+1, end, chatID, err)
-			return
+			continue
 		}
 		core.Info("cars sent: %d-%d of %d to %s (%s)", start+1, end, total, chatID, sent)
 	}
+}
+
+// sendTextRetry retries a Telegram text send with a growing pause.
+func sendTextRetry(token, chatID, msg string, attempts int) (string, error) {
+	var lastErr error
+	for i := 1; i <= attempts; i++ {
+		sent, err := notify.Send(token, chatID, msg)
+		if err == nil {
+			return sent, nil
+		}
+		lastErr = err
+		core.Info("text send to %s attempt %d/%d failed: %v", chatID, i, attempts, err)
+		if i < attempts {
+			time.Sleep(time.Duration(i*5) * time.Second)
+		}
+	}
+	return "", lastErr
 }

@@ -27,7 +27,8 @@ type sendResponse struct {
 	} `json:"result"`
 }
 
-// Send returns a short summary of where Telegram delivered the message.
+// Send posts a text message. A 200 status means Telegram accepted the message,
+// so an unparsable response body is logged as a note, not treated as a failure.
 func Send(token, chatID, text string) (string, error) {
 	form := url.Values{
 		"chat_id":    {chatID},
@@ -40,14 +41,17 @@ func Send(token, chatID, text string) (string, error) {
 	}
 	defer resp.Body.Close()
 
-	body, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
+	body, err := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
+	if err != nil {
+		return "", fmt.Errorf("read response: %w", err)
+	}
 	if resp.StatusCode != http.StatusOK {
 		return "", fmt.Errorf("telegram status %d: %s", resp.StatusCode, body)
 	}
 
 	var r sendResponse
 	if err := json.Unmarshal(body, &r); err != nil {
-		return "", fmt.Errorf("decode response: %w", err)
+		return fmt.Sprintf("accepted (status 200, %d-byte response not parsed)", len(body)), nil
 	}
 	return fmt.Sprintf("message_id=%d chat_id=%d chat_type=%s title=%q",
 		r.Result.MessageID, r.Result.Chat.ID, r.Result.Chat.Type, r.Result.Chat.Title), nil
