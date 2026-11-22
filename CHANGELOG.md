@@ -12,6 +12,7 @@ Format follows Keep a Changelog; versions follow Semantic Versioning.
 - Long car lists are split into messages of 10 cars, numbered continuously, to stay under Telegram's length limit
 - A successfully delivered Telegram message with an unreadable response is no longer reported as a failure
 - A failed car chunk no longer stops the remaining chunks
+- Car messages retry on transient connection errors and pause between parts
 
 ## [0.10.0] - 2026-11-22
 ### Added
