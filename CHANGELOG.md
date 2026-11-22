@@ -5,7 +5,7 @@ Format follows Keep a Changelog; versions follow Semantic Versioning.
 
 ## [0.10.0] - 2026-11-22
 ### Added
-- Daily car price list from digikalacars, cheapest first, sent at configured times
+- Daily car price list from the digikalacars catalog API, cheapest first, sent at configured times
 - `cars` config block and per-recipient `cars` flag
 ### Fixed
 - Scheduled messages use the configured time zone (time/tzdata embedded)
