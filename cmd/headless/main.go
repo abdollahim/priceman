@@ -11,6 +11,8 @@ import (
 
 	"pricewatch/internal/core"
 	"pricewatch/internal/notify"
+
+	_ "time/tzdata"
 )
 
 var version = "dev"
@@ -131,6 +133,22 @@ func main() {
 			case <-t.C:
 				if token := resolveToken(cfg); token != "" {
 					chartTick(ctx, cfg, token)
+				}
+			}
+		}
+	}()
+
+	// Car list: checks once a minute whether a car slot is due.
+	go func() {
+		t := time.NewTicker(time.Minute)
+		defer t.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-t.C:
+				if token := resolveToken(cfg); token != "" {
+					carTick(ctx, cfg, token)
 				}
 			}
 		}

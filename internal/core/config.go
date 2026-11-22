@@ -10,7 +10,8 @@ type Config struct {
 	Log             LogConfig      	`json:"log"`
 	Sources         []SourceConfig 	`json:"sources"`
 	Charts 			[]ChartConfig 	`json:"charts"`
-	ChartSchedule 	ChartSchedule `json:"chart_schedule"`
+	ChartSchedule 	ChartSchedule 	`json:"chart_schedule"`
+	Cars 			CarConfig 		`json:"cars"`
 }
 
 type LogConfig struct {
@@ -29,6 +30,7 @@ type Recipient struct {
 	ChatID          string `json:"chat_id"`
 	IntervalMinutes int    `json:"interval_minutes"`
 	Charts          bool   `json:"charts"`
+	Cars            bool   `json:"cars"`
 }
 
 // in internal/core/config.go
@@ -73,4 +75,12 @@ type ChartConfig struct {
 	URL           string `json:"url"`
 	Chart         string `json:"chart"`
 	Enabled       bool   `json:"enabled"`
+}
+
+type CarConfig struct {
+	Enabled  bool     `json:"enabled"`
+	URL      string   `json:"url"`
+	Limit    int      `json:"limit"`
+	Times    []string `json:"times"`
+	Timezone string   `json:"timezone"`
 }

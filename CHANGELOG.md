@@ -3,6 +3,13 @@
 All notable changes to this project are documented here.
 Format follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.10.0] - 2026-11-22
+### Added
+- Daily car price list from digikalacars, cheapest first, sent at configured times
+- `cars` config block and per-recipient `cars` flag
+### Fixed
+- Scheduled messages use the configured time zone (time/tzdata embedded)
+
 ## [0.9.0] - 2026-11-18
 ### Changed
 - Price messages are sent on clock-aligned slots per recipient (for example 60 minutes at 08:00, 09:00, 10:00)
