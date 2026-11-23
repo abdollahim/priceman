@@ -1,18 +1,18 @@
 # Pricewatch
 
-Fetches live Iranian market prices (currency, gold, coins, crypto) and charts
-from tgju.org, plus new car prices from digikalacars.com. It shows them in a
-Windows desktop window and sends scheduled summaries to Telegram or Bale.
+Fetches live Iranian market prices (currency, gold, coins, crypto), performance
+charts and new car prices from tgju.org and digikalacars.com. It shows prices
+in a Windows desktop window and sends scheduled messages to Telegram or Bale.
 
 ## Features
 - Desktop app (Fyne): tables, icons, tray, change notifications
 - Headless service: clock-aligned price messages per recipient
-- Scheduled performance charts (grid images per coin or metal)
+- Scheduled performance charts as grid images, per coin or metal
 - Scheduled car price list, cheapest first, split into messages of 10
 - Telegram or Bale, selected in `config.json`
-- All data fetched in one snapshot cycle; scheduled messages never fetch
+- One fetch cycle collects prices, charts and cars together; scheduled messages never fetch
 - Optional file logging
-- `-v` flag prints the version
+- `-v` prints the version
 
 ## Build
 
@@ -20,15 +20,19 @@ Requirements: Go 1.22 or newer. `golang.org/x/image` is fetched automatically by
 
 Desktop (Windows, needs gcc/MinGW-w64 for cgo):
 
-    go build -ldflags "-H=windowsgui -s -w -X main.version=0.12.0" -o pricewatch-desktop.exe ./cmd/desktop
+    go build -ldflags "-H=windowsgui -s -w -X main.version=0.12.1" -o pricewatch-desktop.exe ./cmd/desktop
 
 Headless (Linux server, no cgo):
 
-    GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -ldflags "-s -w -X main.version=0.12.0" -o pricewatch-headless ./cmd/headless
+    GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -ldflags "-s -w -X main.version=0.12.1" -o pricewatch-headless ./cmd/headless
 
-Or use the build script, which reads the version from the latest git tag:
+Or use the build script, which sets the version from git:
 
     powershell -ExecutionPolicy Bypass -File .\build.ps1
+
+Check the version of any binary with `-v`:
+
+    ./pricewatch-headless -v
 
 ## Configuration
 
@@ -36,8 +40,8 @@ Copy `config.example.json` to `config.json` and fill in:
 
 - `telegram.provider`: `"telegram"` or `"bale"`. Selects the Bot API host.
 - `telegram.api_base`: optional override of the API host, empty by default
-- `telegram.token`: your bot token for the selected provider
-- `telegram.recipients`: each with `chat_id`, `interval_minutes`, `charts`, and `cars` flags
+- `telegram.token`: bot token for the selected provider
+- `telegram.recipients`: each with `chat_id`, `interval_minutes`, `charts` and `cars` flags
 - `interval_minutes`: how often data is fetched from the sources
 - `chart_schedule` and `cars` blocks: fixed send times and time zone
 - `log` section for file logging
@@ -46,17 +50,107 @@ A Bale token only works with Bale, and a Telegram token only with Telegram.
 
 `config.json` is git-ignored because it contains secrets. Never commit it.
 
-## Run
+## Run on Windows
 
-Headless:
+Run `pricewatch-desktop.exe` from the folder that contains `config.json`.
+To start it with Windows, put a shortcut to the exe in `shell:startup` and set
+the shortcut's "Start in" folder to the install folder.
 
-    ./pricewatch-headless
+## Linux server setup
 
-Desktop: run `pricewatch-desktop.exe` from the folder that contains `config.json`.
+These steps set up the headless service under systemd.
+
+### 1. Create the service user and directories
+
+    sudo useradd --system --no-create-home --shell /usr/sbin/nologin pricewatch
+    sudo mkdir -p /opt/pricewatch /var/log/pricewatch
+    sudo chown pricewatch:pricewatch /var/log/pricewatch
+
+### 2. Install the binary and config
+
+Copy the Linux build and your `config.json` to the server, then:
+
+    sudo mv pricewatch-headless /opt/pricewatch/pricewatch-headless
+    sudo mv config.json /opt/pricewatch/config.json
+    sudo chown pricewatch:pricewatch /opt/pricewatch/pricewatch-headless /opt/pricewatch/config.json
+    sudo chmod 755 /opt/pricewatch/pricewatch-headless
+    sudo chmod 600 /opt/pricewatch/config.json
+
+Confirm the binary is the Linux build for this machine:
+
+    file /opt/pricewatch/pricewatch-headless   # must say ELF 64-bit ... x86-64
+    uname -m                                    # x86_64 for the build above
+
+Check that it runs as the service user:
+
+    sudo -u pricewatch /opt/pricewatch/pricewatch-headless -v
+
+### 3. Install the systemd unit
+
+Create `/etc/systemd/system/pricewatch.service`:
+
+    [Unit]
+    Description=Pricewatch notifier
+    After=network-online.target
+    Wants=network-online.target
+
+    [Service]
+    Type=simple
+    User=pricewatch
+    Group=pricewatch
+    WorkingDirectory=/opt/pricewatch
+    ExecStart=/opt/pricewatch/pricewatch-headless
+    Restart=on-failure
+    RestartSec=30
+    NoNewPrivileges=true
+    ProtectSystem=strict
+    ReadWritePaths=/var/log/pricewatch
+    PrivateTmp=true
+
+    [Install]
+    WantedBy=multi-user.target
+
+Then enable and start it:
+
+    sudo systemctl daemon-reload
+    sudo systemctl enable --now pricewatch
+    sudo systemctl status pricewatch
+
+### 4. Logs
+
+The service writes to the path set in `log.path` in `config.json`. On the server use:
+
+    "log": { "enabled": true, "path": "/var/log/pricewatch/service.log" }
+
+Watch it:
+
+    sudo tail -f /var/log/pricewatch/service.log
+    sudo journalctl -u pricewatch -f
+
+### 5. Updating
+
+Build a new Linux binary, copy it over, and restart:
+
+    sudo mv pricewatch-headless /opt/pricewatch/pricewatch-headless
+    sudo chown pricewatch:pricewatch /opt/pricewatch/pricewatch-headless
+    sudo chmod 755 /opt/pricewatch/pricewatch-headless
+    sudo systemctl restart pricewatch
+
+### Troubleshooting
+
+- **`status=203/EXEC` in `systemctl status`:** systemd can't run the binary. Check that
+  `/opt/pricewatch/pricewatch-headless` exists, is executable (`chmod 755`), and is the
+  Linux build (`file` must say `ELF ... x86-64`). A Windows `PE32+` file causes this error.
+- **`Failed to load environment files` or `Failed to spawn`:** the unit still has an
+  `EnvironmentFile=` line. Remove it; the token is read from `config.json`.
+- **Empty log file:** the service failed before logging started. Read `journalctl -u pricewatch -n 50`.
+- **Permission errors on the log:** `ls -ld /var/log/pricewatch` must be owned by `pricewatch`.
+- **Telegram "connection refused" or timeouts:** the server can't reach the provider's API.
+  Check outbound access to `api.telegram.org` (or `tapi.bale.ai` for Bale) from the server.
 
 ## Versions
 
-See [CHANGELOG.md](CHANGELOG.md). Each release on GitHub includes the binaries built for that tag.
+See [CHANGELOG.md](CHANGELOG.md). Each GitHub release includes the binaries built for that tag.
 
 ## License
 
