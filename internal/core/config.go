@@ -36,6 +36,8 @@ type Recipient struct {
 // in internal/core/config.go
 type TelegramConfig struct {
 	Enabled  bool   `json:"enabled"`
+	Provider   string      `json:"provider"`
+	APIBase    string      `json:"api_base"`
 	Recipients []Recipient `json:"recipients"`
 	TokenEnv string `json:"token_env"`
 	Token    string `json:"token"`

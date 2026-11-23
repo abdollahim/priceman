@@ -3,6 +3,10 @@
 All notable changes to this project are documented here.
 Format follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.12.1] - 2026-11-24
+### Fixed
+- Add publish script plus some few changes.
+
 ## [0.12.0] - 2026-11-23
 ### Fixed
 - Some few file changes

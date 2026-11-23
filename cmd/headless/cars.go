@@ -10,7 +10,7 @@ const carsPerMessage = 10
 
 // sendCarsSnapshot splits the stored car list into messages of carsPerMessage items
 // and sends them in order. Numbering continues across messages.
-func sendCarsSnapshot(token, chatID string, s Snapshot) {
+func sendCarsSnapshot(base, token, chatID string, s Snapshot) {
 	total := len(s.Cars)
 	for start := 0; start < total; start += carsPerMessage {
 		end := start + carsPerMessage
@@ -20,7 +20,7 @@ func sendCarsSnapshot(token, chatID string, s Snapshot) {
 		chunk := s.Cars[start:end]
 		msg := notify.FormatCars(chunk, s.FetchedAt, start+1, start == 0)
 
-		sent, err := sendTextRetry(token, chatID, msg, 3)
+		sent, err := sendTextRetry(base, token, chatID, msg, 3)
 		if err != nil {
 			core.Error("cars part %d-%d to %s: %v", start+1, end, chatID, err)
 			continue
@@ -30,10 +30,10 @@ func sendCarsSnapshot(token, chatID string, s Snapshot) {
 }
 
 // sendTextRetry retries a Telegram text send with a growing pause.
-func sendTextRetry(token, chatID, msg string, attempts int) (string, error) {
+func sendTextRetry(base, token, chatID, msg string, attempts int) (string, error) {
 	var lastErr error
 	for i := 1; i <= attempts; i++ {
-		sent, err := notify.Send(token, chatID, msg)
+		sent, err := notify.Send(base, token, chatID, msg)
 		if err == nil {
 			return sent, nil
 		}

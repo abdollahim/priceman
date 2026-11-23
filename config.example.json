@@ -1,7 +1,7 @@
 {
   "debug": true,
   "log": { "enabled": false, "path": "/var/log/pricewatch/service.log" },
-  "interval_minutes": 10,
+  "interval_minutes": 20,
   "http": {
     "timeout_seconds": 60,
     "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
@@ -10,11 +10,13 @@
   },
   "telegram": {
     "enabled": true,
+    "provider": "bale",
+    "api_base": "",
     "recipients": [
-      {"chat_id": "XXXXXXXX", "interval_minutes": 30, "charts": true}
+      {"chat_id": "XXXXXXXXXXX", "interval_minutes": 30, "charts": true, "cars": true}
     ],
     "token_env": "TELEGRAM_TOKEN",
-    "token": "XXXXXXXX:XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+    "token": "XXXXXXXXXXXXXXX:XXXXXXXX-XXXXXXXXXXXXXXXXXXXXXXXX"
   },
   "notifications": {
     "desktop_on_change": true
@@ -82,10 +84,27 @@
       ]
     }
   ],
+  "chart_schedule": {
+    "enabled": true,
+    "times": ["10:30", "22:30"],
+    "timezone": "Asia/Tehran"
+  },
+  "cars": {
+    "enabled": true,
+    "url": "https://api.digikalacars.com/v1/catalog/plp/models?brand=iran-khodro%2Csaipa&in_stock=1&sort=price_asc&page=1&per_page=30",
+    "limit": 30,
+    "times": ["11:30", "23:30"],
+    "timezone": "Asia/Tehran"
+  },
   "charts": [
-    {"id": "btc-6m", "group": "btc", "title": "6 months", "url": "https://www.tgju.org/profile/crypto-bitcoin/performance", "chart": "chart-6",  "interval_hours": 24, "enabled": true},
-    {"id": "btc-3m", "group": "btc", "title": "3 months", "url": "https://www.tgju.org/profile/crypto-bitcoin/performance", "chart": "chart-3",  "interval_hours": 24, "enabled": true},
-    {"id": "btc-1m", "group": "btc", "title": "1 month",  "url": "https://www.tgju.org/profile/crypto-bitcoin/performance", "chart": "chart-30", "interval_hours": 24, "enabled": true},
-    {"id": "btc-2w", "group": "btc", "title": "2 weeks",  "url": "https://www.tgju.org/profile/crypto-bitcoin/performance", "chart": "chart-15", "interval_hours": 24, "enabled": true}
+    {"id": "btc-6m", "group": "btc", "title": "6 months", "url": "https://www.tgju.org/profile/crypto-bitcoin/performance", "chart": "chart-6",  "enabled": true},
+    {"id": "btc-3m", "group": "btc", "title": "3 months", "url": "https://www.tgju.org/profile/crypto-bitcoin/performance", "chart": "chart-3",  "enabled": true},
+    {"id": "btc-1m", "group": "btc", "title": "1 month",  "url": "https://www.tgju.org/profile/crypto-bitcoin/performance", "chart": "chart-30", "enabled": true},
+    {"id": "btc-2w", "group": "btc", "title": "2 weeks",  "url": "https://www.tgju.org/profile/crypto-bitcoin/performance", "chart": "chart-15", "enabled": true},
+
+    {"id": "gold-6m", "group": "gold", "title": "6 months", "url": "https://www.tgju.org/profile/geram18/performance", "chart": "chart-6", "enabled": true},
+    {"id": "gold-3m", "group": "gold", "title": "3 months", "url": "https://www.tgju.org/profile/geram18/performance", "chart": "chart-3", "enabled": true},
+    {"id": "gold-1m", "group": "gold", "title": "1 month",  "url": "https://www.tgju.org/profile/geram18/performance", "chart": "chart-30", "enabled": true},
+    {"id": "gold-2w", "group": "gold", "title": "2 weeks",  "url": "https://www.tgju.org/profile/geram18/performance", "chart": "chart-15", "enabled": true}                            
   ]
 }

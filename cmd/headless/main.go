@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"flag"
 	"fmt"
 	"os"
 	"os/signal"
@@ -11,6 +12,7 @@ import (
 	_ "time/tzdata"
 
 	"pricewatch/internal/core"
+	"pricewatch/internal/notify"
 )
 
 var version = "dev"
@@ -22,7 +24,18 @@ func resolveToken(cfg core.Config) string {
 	return os.Getenv(cfg.Telegram.TokenEnv)
 }
 
+func apiBase(cfg core.Config) string {
+	return notify.BaseURL(cfg.Telegram.Provider, cfg.Telegram.APIBase)
+}
+
 func main() {
+	showVersion := flag.Bool("v", false, "print version and exit")
+	flag.Parse()
+	if *showVersion {
+		fmt.Println("pricewatch", version)
+		return
+	}
+	
 	cfg, err := core.LoadConfig("config.json")
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)

@@ -19,6 +19,7 @@ func sendDue(cfg core.Config, token string) {
 	if !cfg.Telegram.Enabled || token == "" {
 		return
 	}
+	base := apiBase(cfg)
 	s := getSnapshot()
 	if s.FetchedAt.IsZero() {
 		return
@@ -30,7 +31,7 @@ func sendDue(cfg core.Config, token string) {
 	for _, r := range cfg.Telegram.Recipients {
 		// Prices: clock-aligned per recipient interval.
 		if key, due := alignedDue(now, r.IntervalMinutes, lastPriceSlot[r.ChatID]); due {
-			if sent, err := notify.Send(token, r.ChatID, s.PriceMsg); err != nil {
+			if sent, err := notify.Send(base, token, r.ChatID, s.PriceMsg); err != nil {
 				core.Error("price to %s: %v", r.ChatID, err)
 			} else {
 				lastPriceSlot[r.ChatID] = key
@@ -42,7 +43,7 @@ func sendDue(cfg core.Config, token string) {
 		if r.Charts && cfg.ChartSchedule.Enabled {
 			if key, due := timeSlotDue(now.In(chartLoc), cfg.ChartSchedule.Times, lastChartSlot[r.ChatID]); due {
 				core.Info("chart slot %s to %s", key, r.ChatID)
-				sendChartGroups(token, r.ChatID, s.Charts)
+				sendChartGroups(base, token, r.ChatID, s.Charts)
 				lastChartSlot[r.ChatID] = key
 			}
 		}
@@ -51,7 +52,7 @@ func sendDue(cfg core.Config, token string) {
 		if r.Cars && cfg.Cars.Enabled && s.CarsOK {
 			if key, due := timeSlotDue(now.In(carLoc), cfg.Cars.Times, lastCarSlot[r.ChatID]); due {
 				core.Info("car slot %s to %s", key, r.ChatID)
-				sendCarsSnapshot(token, r.ChatID, s)
+				sendCarsSnapshot(base, token, r.ChatID, s)
 				lastCarSlot[r.ChatID] = key
 			}
 		}

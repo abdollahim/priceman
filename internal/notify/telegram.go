@@ -29,13 +29,13 @@ type sendResponse struct {
 
 // Send posts a text message. A 200 status means Telegram accepted the message,
 // so an unparsable response body is logged as a note, not treated as a failure.
-func Send(token, chatID, text string) (string, error) {
+func Send(base, token, chatID, text string) (string, error) {
 	form := url.Values{
 		"chat_id":    {chatID},
 		"text":       {text},
 		"parse_mode": {"Markdown"},
 	}
-	resp, err := tgClient.PostForm("https://tapi.bale.ai/bot"+token+"/sendMessage", form)
+	resp, err := tgClient.PostForm(base+"/bot"+token+"/sendMessage", form)
 	if err != nil {
 		return "", errors.New(strings.ReplaceAll(err.Error(), token, "***"))
 	}
@@ -58,7 +58,7 @@ func Send(token, chatID, text string) (string, error) {
 }
 
 // SendPhoto uploads a PNG with a caption to one chat.
-func SendPhoto(token, chatID string, png []byte, caption string) error {
+func SendPhoto(base, token, chatID string, png []byte, caption string) error {
 	var buf bytes.Buffer
 	mw := multipart.NewWriter(&buf)
 	mw.WriteField("chat_id", chatID)
@@ -70,7 +70,7 @@ func SendPhoto(token, chatID string, png []byte, caption string) error {
 	fw.Write(png)
 	mw.Close()
 
-	req, err := http.NewRequest(http.MethodPost, "https://tapi.bale.ai/bot"+token+"/sendPhoto", &buf)
+	req, err := http.NewRequest(http.MethodPost, base+"/bot"+token+"/sendPhoto", &buf)
 	if err != nil {
 		return errors.New(strings.ReplaceAll(err.Error(), token, "***"))
 	}
@@ -86,4 +86,17 @@ func SendPhoto(token, chatID string, png []byte, caption string) error {
 		return fmt.Errorf("telegram photo status %d: %s", resp.StatusCode, body)
 	}
 	return nil
+}
+
+// BaseURL returns the Bot API base for a provider. An explicit override wins.
+func BaseURL(provider, override string) string {
+	if override != "" {
+		return strings.TrimRight(override, "/")
+	}
+	switch strings.ToLower(provider) {
+	case "bale":
+		return "https://tapi.bale.ai"
+	default:
+		return "https://api.telegram.org"
+	}
 }

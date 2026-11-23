@@ -10,10 +10,10 @@ import (
 )
 
 // sendPhotoRetry retries a photo upload with a growing pause between attempts.
-func sendPhotoRetry(token, chatID string, png []byte, caption string, attempts int) error {
+func sendPhotoRetry(base, token, chatID string, png []byte, caption string, attempts int) error {
 	var err error
 	for i := 1; i <= attempts; i++ {
-		err = notify.SendPhoto(token, chatID, png, caption)
+		err = notify.SendPhoto(base, token, chatID, png, caption)
 		if err == nil {
 			return nil
 		}
@@ -26,7 +26,7 @@ func sendPhotoRetry(token, chatID string, png []byte, caption string, attempts i
 }
 
 // sendChartGroups renders the stored charts, one grid image per group, and sends them to one chat.
-func sendChartGroups(token, chatID string, charts []ChartSeries) {
+func sendChartGroups(base, token, chatID string, charts []ChartSeries) {
 	var order []string
 	groups := map[string][]ChartSeries{}
 	for _, c := range charts {
@@ -60,7 +60,7 @@ func sendChartGroups(token, chatID string, charts []ChartSeries) {
 			continue
 		}
 		caption := title + "\n" + strings.Join(lines, "\n")
-		if err := sendPhotoRetry(token, chatID, png, caption, 3); err != nil {
+		if err := sendPhotoRetry(base, token, chatID, png, caption, 3); err != nil {
 			core.Error("chart group %s to %s: %v", g, chatID, err)
 			continue
 		}
