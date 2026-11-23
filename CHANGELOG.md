@@ -3,6 +3,15 @@
 All notable changes to this project are documented here.
 Format follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.11.1] - 2026-11-23
+### Added
+- Car list sent in numbered messages of 10, numbering continues across messages
+### Fixed
+- Telegram "message is too long" errors for large car lists
+- Accepted Telegram responses with unreadable bodies are no longer reported as failures
+- A failed car part no longer stops the remaining parts
+- Car messages retry on transient connection errors
+
 ## [0.11.0] - 2026-11-23
 ### Changed
 - Prices, charts and cars are fetched together in one cycle on `interval_minutes`, and logged as one snapshot
