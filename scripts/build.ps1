@@ -1,6 +1,9 @@
 # scripts/build.ps1 - run from the project root
 $ErrorActionPreference = "Stop"
-$version = (git describe --tags --abbrev=0) -replace '^v', ''
+
+# Version from the latest tag. If HEAD is past the tag, append the short commit hash.
+$version = (git describe --tags --always --dirty) -replace '^v', ''
+
 $dist = "dist"
 New-Item -ItemType Directory -Force -Path $dist | Out-Null
 
