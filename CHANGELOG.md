@@ -3,6 +3,10 @@
 All notable changes to this project are documented here.
 Format follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.12.0] - 2026-11-23
+### Fixed
+- Some few file changes
+
 ## [0.11.1] - 2026-11-23
 ### Added
 - Car list sent in numbered messages of 10, numbering continues across messages

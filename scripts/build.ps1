@@ -1,6 +1,6 @@
 # scripts/build.ps1 - run from the project root
 $ErrorActionPreference = "Stop"
-$version = "0.9.0"
+$version = (git describe --tags --abbrev=0) -replace '^v', ''
 $dist = "dist"
 New-Item -ItemType Directory -Force -Path $dist | Out-Null
 
