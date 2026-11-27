@@ -8,8 +8,9 @@ in a Windows desktop window and sends scheduled messages to Telegram or Bale.
 - Desktop app (Fyne): tables, icons, tray, change notifications
 - Headless service: clock-aligned price messages per recipient
 - Scheduled performance charts as grid images, per coin or metal
-- Scheduled car price list, cheapest first, split into messages of 10
+- Scheduled car price list from the catalog API, cheapest first, split into messages of 10
 - Telegram or Bale, selected in `config.json`
+- Skip days and daily active hours, applied to every message
 - One fetch cycle collects prices, charts and cars together; scheduled messages never fetch
 - Optional file logging
 - `-v` prints the version
@@ -43,7 +44,10 @@ Copy `config.example.json` to `config.json` and fill in:
 - `telegram.token`: bot token for the selected provider
 - `telegram.recipients`: each with `chat_id`, `interval_minutes`, `charts` and `cars` flags
 - `interval_minutes`: how often data is fetched from the sources
-- `chart_schedule` and `cars` blocks: fixed send times and time zone
+- `chart_schedule`: `enabled`, `times` (for example `["10:00", "22:00"]`) and `timezone`
+- `cars`: `enabled`, `url` (catalog API), `limit`, `times` and `timezone`
+- `skip_days`: weekdays with no messages, for example `["friday"]`
+- `active_hours`: `enabled`, `start`, `end` and `timezone`. Messages are sent only inside this window, for example `"07:00"` to `"23:00"`
 - `log` section for file logging
 
 A Bale token only works with Bale, and a Telegram token only with Telegram.
@@ -150,7 +154,7 @@ Build a new Linux binary, copy it over, and restart:
 
 ## Versions
 
-See [CHANGELOG.md](CHANGELOG.md). Each GitHub release includes the binaries built for that tag.
+See [CHANGELOG.md](CHANGELOG.md). Releases from v0.5.0 on include the binaries built for that tag; v0.1.0 and v0.8.0 are notes-only.
 
 ## License
 
