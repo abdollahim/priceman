@@ -1,6 +1,13 @@
 // internal/core/config.go
 package core
 
+type ActiveHours struct {
+	Enabled  bool   `json:"enabled"`
+	Start    string `json:"start"`    // "HH:MM", e.g. "07:00"
+	End      string `json:"end"`      // "HH:MM", e.g. "23:00"; the window is [start, end)
+	Timezone string `json:"timezone"` // empty = local
+}
+
 type Config struct {
 	Debug           bool           	`json:"debug"`
 	IntervalMinutes int            	`json:"interval_minutes"`
@@ -8,6 +15,8 @@ type Config struct {
 	Telegram        TelegramConfig 	`json:"telegram"`
 	Notifications   NotifyConfig   	`json:"notifications"`
 	Log             LogConfig      	`json:"log"`
+	SkipDays 		[]string `json:"skip_days"` // e.g. ["friday"]; no messages are sent on these days
+	ActiveHours 	ActiveHours `json:"active_hours"`
 	Sources         []SourceConfig 	`json:"sources"`
 	Charts 			[]ChartConfig 	`json:"charts"`
 	ChartSchedule 	ChartSchedule 	`json:"chart_schedule"`

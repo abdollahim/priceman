@@ -2,6 +2,13 @@
   "debug": true,
   "log": { "enabled": false, "path": "/var/log/pricewatch/service.log" },
   "interval_minutes": 20,
+  "skip_days": ["friday"],
+  "active_hours": {
+    "enabled": true,
+    "start": "07:00",
+    "end": "23:00",
+    "timezone": "Asia/Tehran"
+  },
   "http": {
     "timeout_seconds": 60,
     "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",

@@ -1,6 +1,9 @@
 package main
 
-import "time"
+import (
+	"strings"
+	"time"
+)
 
 // alignedDue reports whether a recipient with the given interval is due now.
 // Sends happen when the minutes since local midnight are a multiple of the interval.
@@ -45,4 +48,38 @@ func timeSlotDue(now time.Time, times []string, last string) (string, bool) {
 		}
 	}
 	return "", false
+}
+
+var weekdayByName = map[string]time.Weekday{
+	"sunday": time.Sunday, "monday": time.Monday, "tuesday": time.Tuesday,
+	"wednesday": time.Wednesday, "thursday": time.Thursday,
+	"friday": time.Friday, "saturday": time.Saturday,
+}
+
+// skipToday reports whether today is one of the configured skip days.
+// It uses the local time zone the messages are scheduled in.
+func skipToday(now time.Time, skipDays []string) bool {
+	for _, name := range skipDays {
+		if wd, ok := weekdayByName[strings.ToLower(strings.TrimSpace(name))]; ok && now.Weekday() == wd {
+			return true
+		}
+	}
+	return false
+}
+
+// inActiveHours reports whether now falls inside [start, end) in the given window.
+// The window may cross midnight, for example start "22:00" and end "06:00".
+func inActiveHours(now time.Time, start, end string) bool {
+	s, err1 := time.Parse("15:04", start)
+	e, err2 := time.Parse("15:04", end)
+	if err1 != nil || err2 != nil {
+		return true // invalid config: do not block messages
+	}
+	cur := now.Hour()*60 + now.Minute()
+	from := s.Hour()*60 + s.Minute()
+	to := e.Hour()*60 + e.Minute()
+	if from <= to {
+		return cur >= from && cur < to
+	}
+	return cur >= from || cur < to // crosses midnight
 }

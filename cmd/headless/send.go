@@ -25,6 +25,15 @@ func sendDue(cfg core.Config, token string) {
 		return
 	}
 	now := time.Now()
+	if skipToday(now.In(locationOr(cfg.ChartSchedule.Timezone)), cfg.SkipDays) {
+		return
+	}
+	if cfg.ActiveHours.Enabled {
+		ah := locationOr(cfg.ActiveHours.Timezone)
+		if !inActiveHours(now.In(ah), cfg.ActiveHours.Start, cfg.ActiveHours.End) {
+			return
+		}
+	}
 	chartLoc := locationOr(cfg.ChartSchedule.Timezone)
 	carLoc := locationOr(cfg.Cars.Timezone)
 

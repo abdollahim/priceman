@@ -3,6 +3,11 @@
 All notable changes to this project are documented here.
 Format follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.12.2] - 2026-11-24
+### Added
+- `skip_days` config option to suppress all scheduled messages on chosen weekdays
+- `active_hours` config option: messages are sent only within a daily time window, for all recipients
+
 ## [0.12.1] - 2026-11-24
 ### Fixed
 - Add publish script plus some few changes.
