@@ -15,7 +15,11 @@ import (
 	"pricewatch/internal/notify"
 )
 
-var version = "dev"
+var (
+	version = "dev"
+	commit  = "none"
+	date    = "unknown"
+)
 
 func resolveToken(cfg core.Config) string {
 	if cfg.Telegram.Token != "" {
@@ -29,10 +33,11 @@ func apiBase(cfg core.Config) string {
 }
 
 func main() {
-	showVersion := flag.Bool("v", false, "print version and exit")
+	showVersion := flag.Bool("version", false, "print version and exit")
+	flag.BoolVar(showVersion, "v", false, "print version and exit (short)")
 	flag.Parse()
 	if *showVersion {
-		fmt.Println("pricewatch", version)
+		fmt.Printf("pricewatch %s (commit %s, built %s)\n", version, commit, date)
 		return
 	}
 	

@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"flag"
 	"fmt"
 	"image/color"
 	"os"
@@ -32,9 +33,21 @@ var groupColor = map[string]color.Color{
 // lastValues remembers the previous value per item, for change notifications.
 var lastValues = map[string]float64{}
 
-var version = "dev"
+var (
+	version = "dev"
+	commit  = "none"
+	date    = "unknown"
+)
 
 func main() {
+	showVersion := flag.Bool("version", false, "print version and exit")
+	flag.BoolVar(showVersion, "v", false, "print version and exit (short)")
+	flag.Parse()
+	if *showVersion {
+		fmt.Printf("pricewatch %s (commit %s, built %s)\n", version, commit, date)
+		return
+	}
+
 	cfg, err := core.LoadConfig("config.json")
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)

@@ -3,7 +3,11 @@
 All notable changes to this project are documented here.
 Format follows Keep a Changelog; versions follow Semantic Versioning.
 
-## [0.12.2] - 2026-11-24
+## [0.12.3] - 2026-11-27
+### Changed
+- `-version` flag (with `-v` alias) prints version, commit and build time
+
+## [0.12.2] - 2026-11-27
 ### Added
 - `skip_days` config option to suppress all scheduled messages on chosen weekdays
 - `active_hours` config option: messages are sent only within a daily time window, for all recipients

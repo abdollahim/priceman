@@ -1,6 +1,6 @@
 # scripts/publish.ps1 - run from the project root
 param(
-    [string]$Tag = ""    # optional: build and publish one tag only, e.g. v0.12.1
+    [string]$Tag = ""    # optional: build and publish one tag only, e.g. v0.12.2
 )
 $ErrorActionPreference = "Stop"
 
@@ -26,14 +26,21 @@ $current = git rev-parse --abbrev-ref HEAD
 foreach ($tag in $tags) {
     $v = $tag.TrimStart("v")
     Write-Host "=== $tag ==="
+
+    # Commit and build time are taken from the tag's commit, not the current checkout
+    $commit = git rev-parse --short "$tag^{commit}"
+    $built  = (git log -1 --format=%cd --date=format-local:"%Y-%m-%dT%H:%M:%SZ" "$tag" 2>$null)
+    if (-not $built) { $built = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ") }
+    $flags  = "-X main.version=$v -X main.commit=$commit -X main.date=$built"
+
     git checkout -q $tag
     try {
         $env:GOOS = "windows"; $env:GOARCH = "amd64"; $env:CGO_ENABLED = "1"
-        go build -ldflags "-H=windowsgui -s -w -X main.version=$v" -o "$dist\pricewatch-desktop-$v.exe" ./cmd/desktop
+        go build -ldflags "-H=windowsgui -s -w $flags" -o "$dist\pricewatch-desktop-$v.exe" ./cmd/desktop
         $desk = $LASTEXITCODE
 
         $env:GOOS = "linux"; $env:GOARCH = "amd64"; $env:CGO_ENABLED = "0"
-        go build -ldflags "-s -w -X main.version=$v" -o "$dist\pricewatch-headless-$v-linux-amd64" ./cmd/headless
+        go build -ldflags "-s -w $flags" -o "$dist\pricewatch-headless-$v-linux-amd64" ./cmd/headless
         $head = $LASTEXITCODE
     } finally {
         $env:GOOS = "windows"; $env:CGO_ENABLED = "1"
