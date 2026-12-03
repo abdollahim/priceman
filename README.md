@@ -2,10 +2,11 @@
 
 Fetches live Iranian market prices (currency, gold, coins, crypto), performance
 charts and new car prices from tgju.org and digikalacars.com. It shows prices
-in a Windows desktop window and sends scheduled messages to Telegram or Bale.
+on Windows and Android and sends scheduled messages to Telegram or Bale.
 
 ## Features
-- Desktop app (Fyne): tables, icons, tray, change notifications
+- Desktop app (Windows, Fyne): tables, icons, tray, change notifications
+- Android app: all sources grouped by section, refresh on demand
 - Headless service: clock-aligned price messages per recipient
 - Scheduled performance charts as grid images, per coin or metal
 - Scheduled car price list from the catalog API, cheapest first, split into messages of 10
@@ -13,32 +14,48 @@ in a Windows desktop window and sends scheduled messages to Telegram or Bale.
 - Skip days and daily active hours, applied to every message
 - One fetch cycle collects prices, charts and cars together; scheduled messages never fetch
 - Optional file logging
-- `-v` prints the version
+- `-v` or `-version` prints the version, commit and build time (headless and desktop console builds)
 
 ## Build
 
-Requirements: Go 1.22 or newer. `golang.org/x/image` is fetched automatically by `go build`.
+### Easiest: the build script
 
-Android (APK; needs the Android SDK and NDK, run from `cmd/android`):
-
-    cd cmd/android
-    fyne package -os android -app-id com.pricewatch.android -name Pricewatch -app-version 0.14.0 -icon ../desktop/icon.png
-
-Desktop (Windows, needs gcc/MinGW-w64 for cgo):
-
-    go build -ldflags "-H=windowsgui -s -w -X main.version=0.14.0" -o pricewatch-desktop.exe ./cmd/desktop
-
-Headless (Linux server, no cgo):
-
-    GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -ldflags "-s -w -X main.version=0.14.0" -o pricewatch-headless ./cmd/headless
-
-Or use the build script, which sets the version from git:
+From the project root, the script builds every platform for the current commit and
+reads the version from git:
 
     powershell -ExecutionPolicy Bypass -File .\build.ps1
 
-Check the version of any binary with `-v`:
+Output goes to `dist\`, named with the version, for example
+`pricewatch-desktop-0.14.0.exe`, `pricewatch-headless-0.14.0-linux-amd64` and
+`pricewatch-android-0.14.0.apk`. The Android step is skipped with a warning if the
+Android SDK and NDK are not set up.
 
-    ./pricewatch-headless -v
+To build a single platform yourself, use the commands below. The version is optional:
+leave out `-X main.version=...` and the binary reports `dev`.
+
+### Windows desktop only
+
+Needs gcc (MinGW-w64) for cgo:
+
+    go build -ldflags "-H=windowsgui -s -w" -o pricewatch-desktop.exe ./cmd/desktop
+
+### Linux headless only (server)
+
+No cgo needed:
+
+    GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -ldflags "-s -w" -o pricewatch-headless ./cmd/headless
+
+### Android only
+
+Needs the Android SDK and NDK. Run from `cmd/android`:
+
+    cd cmd/android
+    fyne package -os android -app-id com.pricewatch.android -name Pricewatch -icon ../desktop/icon.png
+
+Add `-app-version 0.14.0` to set the APK version name.
+
+To give any build a version, add `-X main.version=<version>` inside the `-ldflags` quotes
+(for example `-ldflags "-s -w -X main.version=0.14.0"`).
 
 ## Configuration
 
@@ -59,11 +76,20 @@ A Bale token only works with Bale, and a Telegram token only with Telegram.
 
 `config.json` is git-ignored because it contains secrets. Never commit it.
 
+The Android app does not use `config.json`. Its sources are built into the app, and it
+holds no token.
+
 ## Run on Windows
 
 Run `pricewatch-desktop.exe` from the folder that contains `config.json`.
+The window title shows the version, commit and build time.
 To start it with Windows, put a shortcut to the exe in `shell:startup` and set
 the shortcut's "Start in" folder to the install folder.
+
+## Run on Android
+
+Install the APK from the GitHub release (or `dist\`) on your phone, open Pricewatch and tap
+Refresh. Allow installation from the app you used to open the file if Android asks.
 
 ## Linux server setup
 
@@ -92,7 +118,7 @@ Confirm the binary is the Linux build for this machine:
 
 Check that it runs as the service user:
 
-    sudo -u pricewatch /opt/pricewatch/pricewatch-headless -v
+    sudo -u pricewatch /opt/pricewatch/pricewatch-headless -version
 
 ### 3. Install the systemd unit
 
@@ -159,7 +185,9 @@ Build a new Linux binary, copy it over, and restart:
 
 ## Versions
 
-See [CHANGELOG.md](CHANGELOG.md). Releases from v0.5.0 on include the binaries built for that tag; v0.1.0 and v0.8.0 are notes-only.
+See [CHANGELOG.md](CHANGELOG.md). Releases from v0.5.0 on include the binaries built for
+that tag; v0.1.0 and v0.8.0 are notes-only. Each GitHub release lists its changes and
+attaches the built files.
 
 ## License
 

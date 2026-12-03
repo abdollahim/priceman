@@ -43,17 +43,19 @@ Current release: **v0.14.0**. Platforms: Linux headless service (VPS), Windows d
 - ✅ Windows notifications on value change
 - ✅ Status line with updated and next times
 
-### 1.5 Android app (`cmd/android`), first version
+### 1.5 Android app (`cmd/android`)
 - ✅ Fyne app builds to APK through `fyne package`
-- ✅ Refresh button fetches currency items and shows them
+- ✅ Refresh button and last-updated time
 - ✅ Shares `core` and `notify` with the other apps
 - ✅ APK attached to GitHub releases (when NDK is configured at publish time)
 - ✅ Shows all sources grouped by section, with Persian titles (v0.14.0)
 - ✅ Unavailable rows for failed items (v0.14.0)
 - ✅ Crypto rows show USD and rial (v0.14.0)
+- ✅ Persian section titles render on device (verified v0.14.0)
+- 🟡 Value column fits the screen with wrapping, no sideways scroll (v0.14.1)
 
 ### 1.6 Release and repo
-- ✅ Git tags v0.1.0 and v0.5.0 to v0.13.0; GitHub releases for each
+- ✅ Git tags v0.1.0 and v0.5.0 to v0.14.0; GitHub releases for each
 - ✅ `build.ps1` builds desktop, headless and Android for the current commit
 - ✅ `publish.ps1` builds and publishes only unpublished tags, from each tag's commit
 - ✅ Secrets kept out of the repo (`config.json` ignored); history scanned for tokens and chat IDs
@@ -69,12 +71,18 @@ Each block is one release, in order.
 - ✅ Show every item from the chosen sources (currency, gold, coins, crypto), not only USD and EUR
 - ✅ Group sections with titles and a table layout that fits a phone
 - ✅ Show items with errors as "unavailable" instead of hiding them
-- ✅ Persian section titles in the Android font (check glyphs on device)
+- ✅ Persian section titles render on device
+
+### v0.14.1: Android value column and version on every platform
+- 🟡 Value column wraps instead of running off the screen
+- ⬜ Desktop window title shows version, commit and build time
+- ⬜ Android build carries version, commit and build time metadata
 
 ### v0.15.0: Android, settings and selection
 - ⬜ Settings screen: check or uncheck each item and source
 - ⬜ Store selection and preferences locally (Fyne preferences), read only by the app
 - ⬜ Reset to defaults button
+- ⬜ Android About screen shows version, commit and build time
 
 ### v0.16.0: Android, snapshot, interval and manual refresh
 - ⬜ Show "last updated" from the stored snapshot when the app opens
@@ -121,7 +129,6 @@ Each block is one release, in order.
 - ⬜ Settings for alert thresholds, matching Android
 - ⬜ Show crypto 24h high and low in the desktop table
 - ⬜ Persian UI option; nicer card and typography styling
-- ⬜ Show the version in the window title
 
 ### Headless service
 - ⬜ Hot-reload `config.json` on change, or a documented restart
