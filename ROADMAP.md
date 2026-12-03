@@ -1,0 +1,171 @@
+# Pricewatch Roadmap
+
+Status key: ✅ done · 🟡 in progress · ⬜ planned
+
+Current release: **v0.13.0**. Platforms: Linux headless service (VPS), Windows desktop, Android.
+
+---
+
+## 1. Done
+
+### 1.1 Core data (`internal/core`)
+- ✅ Fetch and parse tgju pages (currency, gold, coins, crypto) by `data-market-nameslug`
+- ✅ Persian and Arabic digit normalization
+- ✅ Per-item errors, retry on HTTP 5xx
+- ✅ Crypto 24h high/low parsing (in the model; not yet shown everywhere)
+- ✅ Performance chart series parser (`FetchSeries`, Highcharts data block)
+- ✅ Car catalog from digikalacars JSON API (`FetchCars`), with condition, stock, body type, seats, colors
+- ✅ Logging with independent `debug` and file switches
+
+### 1.2 Telegram / Bale delivery (`internal/notify`, `cmd/headless`)
+- ✅ Price message formatter with footer (updated / next)
+- ✅ Telegram and Bale through one provider switch (`provider`, `api_base`)
+- ✅ Per-recipient flags: `interval_minutes`, `charts`, `cars`
+- ✅ Clock-aligned price messages per recipient (for example 08:00, 09:00)
+- ✅ Performance charts as 2×2 grid images with group titles and axis labels
+- ✅ Scheduled charts (`chart_schedule.times`) and car list (`cars.times`) in a time zone
+- ✅ Car list split into messages of 10, numbered across parts
+- ✅ Retries on upload and send errors; a failed part does not stop the others
+- ✅ Skip days (`skip_days`) and active hours (`active_hours`), applied to all messages
+- ✅ Single snapshot cycle: prices, charts and cars are fetched together; sends never fetch
+
+### 1.3 Headless service (VPS)
+- ✅ Linux amd64 build without cgo; systemd unit; log file
+- ✅ `-version` and `-v` flags print version, commit and build time
+- ✅ Build metadata injected with `-X` from git
+
+### 1.4 Desktop app (`cmd/desktop`, Windows)
+- ✅ English LTR layout with sections, Live/Low/High/Time tables
+- ✅ Per-item icons (flags, coin and medal vectors, crypto circles)
+- ✅ Crypto grid with USD and rial, two coins per row
+- ✅ Auto refresh on `interval_minutes`, Refresh button with busy state and cooldown
+- ✅ System tray (Show, Refresh, Quit), hide on close
+- ✅ Windows notifications on value change
+- ✅ Status line with updated and next times
+
+### 1.5 Android app (`cmd/android`), first version
+- ✅ Fyne app builds to APK through `fyne package`
+- ✅ Refresh button fetches currency items and shows them
+- ✅ Shares `core` and `notify` with the other apps
+- ✅ APK attached to GitHub releases (when NDK is configured at publish time)
+
+### 1.6 Release and repo
+- ✅ Git tags v0.1.0 and v0.5.0 to v0.13.0; GitHub releases for each
+- ✅ `build.ps1` builds desktop, headless and Android for the current commit
+- ✅ `publish.ps1` builds and publishes only unpublished tags, from each tag's commit
+- ✅ Secrets kept out of the repo (`config.json` ignored); history scanned for tokens and chat IDs
+- ✅ Public repo; private contact email in git identity
+
+---
+
+## 2. Next up (near term)
+
+Each block is one release, in order.
+
+### v0.14.0: Android, all sources and a real list
+- ⬜ Show every item from the chosen sources (currency, gold, coins, crypto), not only USD and EUR
+- ⬜ Group sections with titles and a table layout that fits a phone
+- ⬜ Show items with errors as "unavailable" instead of hiding them
+- ⬜ Persian section titles in the Android font (check glyphs on device)
+
+### v0.15.0: Android, settings and selection
+- ⬜ Settings screen: check or uncheck each item and source
+- ⬜ Store selection and preferences locally (Fyne preferences), read only by the app
+- ⬜ Reset to defaults button
+
+### v0.16.0: Android, snapshot, interval and manual refresh
+- ⬜ Show "last updated" from the stored snapshot when the app opens
+- ⬜ Fetch on open only if the snapshot is older than the interval
+- ⬜ Manual Refresh with a minimum gap (at least 3 minutes); button disabled and shows the wait time
+- ⬜ Interval setting for background refresh (see battery rules below)
+
+### v0.17.0: Android, price alerts
+- ⬜ Per-item alert thresholds (for example USD crosses 300 or 350 thousand toman)
+- ⬜ Detect a crossing between two snapshots (above or below)
+- ⬜ Device notification on crossing, once per crossing, not repeated every refresh
+- ⬜ Alert list in settings; enable or disable each alert
+
+---
+
+## 3. Later
+
+### Android background and battery
+- ⬜ Background refresh with Android WorkManager (periodic, minimum 15 minutes by OS rule)
+- ⬜ Constraints: only when the network is connected; skip when battery is low
+- ⬜ Respect `active_hours` and `skip_days` on the device too
+- ⬜ Batch the fetch: one network call per cycle, reuse the snapshot for the UI and alerts
+- ⬜ Back off after repeated failures instead of retrying each cycle
+- ⬜ Measure battery use on a real device before enabling it by default
+
+### Android charts and cars
+- ⬜ Charts screen: performance grid images, per group
+- ⬜ Cars screen: cheapest list with condition, stock, colors; pull to refresh
+- ⬜ Image and list loading with caching in the app's private storage
+
+### Android UI and store readiness
+- ⬜ Visual design: app bar, cards per section, dark and light theme that follows the system
+- ⬜ Persian UI language option; right-to-left layout for Persian labels
+- ⬜ App icon set at all densities; splash screen
+- ⬜ Launcher name and metadata: app-id, version code, version name
+- ⬜ Release signing with a keystore kept outside the repo (never committed)
+- ⬜ Privacy policy: the app stores settings on the device and sends no personal data
+- ⬜ Google Play listing: screenshots, description, content rating, data safety form
+- ⬜ Target SDK and permissions review (only `INTERNET`, plus notification permission on Android 13+)
+- ⬜ Test on several devices and Android versions; crash reporting off by default
+
+### Desktop
+- ⬜ Settings window: per-item checkboxes, writing `enabled` back to `config.json` with `json.MarshalIndent`
+- ⬜ Settings for alert thresholds, matching Android
+- ⬜ Show crypto 24h high and low in the desktop table
+- ⬜ Persian UI option; nicer card and typography styling
+- ⬜ Show the version in the window title
+
+### Headless service
+- ⬜ Hot-reload `config.json` on change, or a documented restart
+- ⬜ Health log line per cycle (sources ok / failed)
+- ⬜ Optional `-config` flag to choose the config path
+
+### Security (all platforms)
+- ⬜ Validate every config value on load (URLs must be https, interval minimum, time formats)
+- ⬜ Reject unknown or missing fields where they matter, and report them in the log
+- ⬜ Check that the config file is not world-readable on Linux and Windows
+- ⬜ Verify downloaded data size and content type before parsing (partly done with body limits)
+- ⬜ Publish SHA-256 checksums with each release
+- ⬜ Dependency review: `go list -m -u all` and `govulncheck` before each release
+
+### Release process
+- ⬜ CI workflow: build and test on every push (GitHub Actions)
+- ⬜ Unit tests for parsers (tgju rows, digikalacars JSON, Highcharts block) using saved sample pages
+- ⬜ Changelog entries written before tagging, checked by a script
+
+---
+
+## 4. Android security design
+
+Goal: a user cannot change behavior by editing files on the device, and the app holds no secrets.
+
+- **No secrets on the phone.** The phone never holds a bot token or chat ID. Telegram and Bale sending stays on the VPS.
+- **Settings in private app storage.** Preferences live in the app sandbox, not in a file a user can open.
+- **Validated input.** Settings are read through typed code with allow-lists: source names, item IDs and interval ranges come from code, not from free text.
+- **Signed APK.** Release builds use one keystore, kept outside the repo. Updates must be signed by the same key.
+- **Minimal permissions.** `INTERNET`, plus `POST_NOTIFICATIONS` on Android 13+.
+- **No cleartext traffic.** All sources are HTTPS; the network security config refuses cleartext.
+- **No exported components** unless required.
+- **Safe parsing.** Unexpected HTML or JSON fails cleanly; a bad response never overwrites the last good snapshot.
+- **No debug logging of settings or responses** in release builds.
+- **Rooted devices.** The app cannot fully stop a rooted device from editing its sandbox. The design limits the damage: no secrets are stored there, and the snapshot is display data only.
+
+---
+
+## 5. Decisions to make
+
+1. **Alert scope:** per item only, or also per percent change?
+2. **Background refresh:** WorkManager (battery-friendly, OS-chosen times) or exact alarms (with a battery warning)?
+3. **Store target:** Google Play only, or also direct APK download from GitHub?
+4. **Language:** English only for store v1, or Persian UI from the start?
+
+---
+
+## 6. Keeping this file current
+
+Move an item to ✅ in the same commit as the release that delivers it, and link the release in `CHANGELOG.md`.
