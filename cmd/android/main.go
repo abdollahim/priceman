@@ -3,8 +3,6 @@ package main
 import (
 	"context"
 	"fmt"
-	"strconv"
-	"strings"
 	"time"
 
 	"fyne.io/fyne/v2"
@@ -23,7 +21,6 @@ var version = "dev"
 func main() {
 	a := app.NewWithID("com.pricewatch.android")
 	w := a.NewWindow("Pricewatch")
-	w.Resize(fyne.NewSize(400, 760))
 	cfg := defaultConfig()
 
 	status := widget.NewLabel("Ready")
@@ -37,64 +34,20 @@ func main() {
 			defer cancel()
 			items := core.Collect(ctx, cfg)
 			fyne.Do(func() {
-				render(list, cfg, items)
+				list.RemoveAll()
+				for _, it := range items {
+					if it.Err != nil {
+						continue
+					}
+					list.Add(widget.NewLabel(fmt.Sprintf("%s  %s", it.Label, notify.FmtNum(it.Live, 0))))
+				}
+				list.Refresh()
 				status.SetText("Updated " + time.Now().Format("15:04:05"))
 			})
 		}()
 	}
 
 	btn := widget.NewButton("Refresh", refresh)
-	top := container.NewBorder(nil, nil, btn, nil, status)
-	w.SetContent(container.NewBorder(top, nil, nil, nil, scroll))
+	w.SetContent(container.NewBorder(container.NewHBox(btn, status), nil, nil, nil, scroll))
 	w.ShowAndRun()
-}
-
-// render rebuilds the list: one section per source, in config order.
-// Items with errors are shown as unavailable instead of being hidden.
-func render(list *fyne.Container, cfg core.Config, items []core.Item) {
-	byGroup := map[string][]core.Item{}
-	for _, it := range items {
-		byGroup[it.Group] = append(byGroup[it.Group], it)
-	}
-
-	list.RemoveAll()
-	for _, src := range cfg.Sources {
-		rows := byGroup[src.Name]
-		if len(rows) == 0 {
-			continue
-		}
-		list.Add(widget.NewLabelWithStyle(src.Title, fyne.TextAlignLeading, fyne.TextStyle{Bold: true}))
-		for _, it := range rows {
-			list.Add(itemRow(it))
-		}
-		list.Add(widget.NewSeparator())
-	}
-	list.Refresh()
-}
-
-// itemRow is one line: name on the left, value on the right.
-func itemRow(it core.Item) fyne.CanvasObject {
-	name := widget.NewLabel(it.Label)
-	if it.Err != nil {
-		value := widget.NewLabelWithStyle("unavailable", fyne.TextAlignTrailing, fyne.TextStyle{Italic: true})
-		return container.NewGridWithColumns(2, name, value)
-	}
-
-	var text string
-	if it.Kind == "crypto" {
-		text = fmt.Sprintf("%s  /  %s rial", fmtUSD(it.USD), notify.FmtNum(it.Rial, 0))
-	} else {
-		text = notify.FmtNum(it.Live, 0)
-	}
-	value := widget.NewLabelWithStyle(text, fyne.TextAlignTrailing, fyne.TextStyle{})
-	return container.NewGridWithColumns(2, name, value)
-}
-
-// fmtUSD shows two decimals for prices of 1 or more, and up to eight decimals below that.
-func fmtUSD(f float64) string {
-	if f >= 1 {
-		return notify.FmtNum(f, 2)
-	}
-	s := strconv.FormatFloat(f, 'f', 8, 64)
-	return strings.TrimRight(strings.TrimRight(s, "0"), ".")
 }
