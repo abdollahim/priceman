@@ -1,7 +1,26 @@
 # Changelog
 
 All notable changes to this project are documented here.
-Format follows Keep a Changelog; versions follow Semantic Versioning.
+Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Versions follow [Semantic Versioning](https://semver.org/).
+
+## [0.14.1] - 2026-11-27
+### Changed
+- Desktop window title shows the version, commit and build time
+- Android build carries version, commit and build time metadata
+
+## [0.14.0] - 2026-11-27
+### Added
+- Android app shows every item from the currency, gold, coin and crypto sources, grouped by section with Persian titles
+- Items that fail to load appear as "unavailable" instead of being hidden
+- Crypto rows show USD and rial values
+### Changed
+- Android list uses a two-column row layout (name left, value right)
+
+## [0.13.0] - 2026-11-25
+### Added
+- Android app (Fyne): price list, refresh on demand
+- Release assets include the Android `.apk` when the NDK is configured at publish time
 
 ## [0.12.3] - 2026-11-27
 ### Changed
@@ -13,12 +32,12 @@ Format follows Keep a Changelog; versions follow Semantic Versioning.
 - `active_hours` config option: messages are sent only within a daily time window, for all recipients
 
 ## [0.12.1] - 2026-11-24
-### Fixed
-- Add publish script plus some few changes.
+### Changed
+- Publish script and release process updates
 
 ## [0.12.0] - 2026-11-23
-### Fixed
-- Some few file changes
+### Changed
+- Release tagging and GitHub release workflow
 
 ## [0.11.1] - 2026-11-23
 ### Added
@@ -36,8 +55,6 @@ Format follows Keep a Changelog; versions follow Semantic Versioning.
 - A failed source keeps its previous data in the snapshot
 ### Fixed
 - Long car lists are split into messages of 10 cars, numbered continuously, to stay under Telegram's length limit
-- A successfully delivered Telegram message with an unreadable response is no longer reported as a failure
-- A failed car chunk no longer stops the remaining chunks
 - Car messages retry on transient connection errors and pause between parts
 
 ## [0.10.0] - 2026-11-22
@@ -49,8 +66,8 @@ Format follows Keep a Changelog; versions follow Semantic Versioning.
 
 ## [0.9.0] - 2026-11-18
 ### Changed
-- Price messages are sent on clock-aligned slots per recipient (for example 60 minutes at 08:00, 09:00, 10:00)
-- Fetching from tgju and sending to Telegram are separate: data is fetched on `interval_minutes`, and the latest snapshot is sent on each recipient's slot
+- Price messages are sent on clock-aligned slots per recipient (for example 08:00, 09:00, 10:00)
+- Fetching and sending are separate: data is fetched on `interval_minutes`, and the latest snapshot is sent on each recipient's slot
 ### Fixed
 - Price messages no longer drift from the startup time (for example 07:04, 08:04)
 
@@ -73,12 +90,12 @@ Format follows Keep a Changelog; versions follow Semantic Versioning.
 ### Added
 - Performance charts for BTC (6 months, 3 months, 1 month, 2 weeks), sent to Telegram as photos
 - Per-recipient `charts` flag to enable or disable chart delivery
-- Chart retries on Telegram upload errors, with a delivery-based interval
-- Chart rendering with price and date axis labels (uses golang.org/x/image)
+- Chart retries on Telegram upload errors
+- Chart rendering with price and date axis labels
 ### Changed
 - Chart interval is set only after a successful delivery
 
-## [0.4.0]
+## [0.4.0] - 2026-11-18
 ### Added
 - Multiple Telegram recipients with per-recipient `interval_minutes`
 - 24h low and high for crypto items
@@ -88,24 +105,24 @@ Format follows Keep a Changelog; versions follow Semantic Versioning.
 - Telegram config uses `recipients` instead of `chat_id`
 - Notification text shortened to a single line
 
-## [0.3.0]
+## [0.3.0] - 2026-11-18
 ### Added
-- Fyne desktop window with sections, English labels, Latin digits
+- Fyne desktop window with sections, English labels and Latin digits
 - Per-item icons: flags, gold and coin vectors, crypto circles
 - Refresh button with busy state and cooldown
-- System tray with Show/Refresh/Quit, hide on close
+- System tray with Show, Refresh and Quit; hide on close
 - Windows notifications on value change
 ### Changed
-- Layout switched from RTL attempt to English LTR
+- Layout switched from an RTL attempt to English LTR
 
-## [0.2.0]
+## [0.2.0] - 2026-11-18
 ### Added
 - Telegram message formatter and sender
 - Message footer with update and next-run times
-- Headless loop with systemd-ready shutdown on SIGTERM
-- File logging with `debug` and `log.enabled` as independent switches
+- Headless loop with clean shutdown on SIGTERM
+- File logging, with `debug` and `log.enabled` as independent switches
 
-## [0.1.0]
+## [0.1.0] - 2026-11-18
 ### Added
 - Fetch source pages in memory and parse rows by `data-market-nameslug`
 - Persian and Latin digit normalization
