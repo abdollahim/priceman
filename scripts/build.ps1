@@ -22,15 +22,15 @@ go build -ldflags "-s -w $flags" `
   -o "$dist/pricewatch-headless-$version-linux-amd64" ./cmd/headless
 if ($LASTEXITCODE -ne 0) { throw "headless build failed" }
 
-# Android APK (needs the Android SDK and NDK; skipped with a warning if packaging fails)
+# Android APK, arm64 only, release mode (needs the Android SDK and NDK)
 $env:GOOS = "windows"; $env:CGO_ENABLED = "1"
 Push-Location cmd/android
-fyne package -os android -app-id com.pricewatch.android -name Pricewatch `
+fyne package -os android/arm64 --release -app-id com.pricewatch.android -name Pricewatch `
   -app-version $version -icon ../desktop/icon.png
 $apk = $LASTEXITCODE
 Pop-Location
 if ($apk -eq 0) {
-    Move-Item -Force cmd/android/Pricewatch.apk "$dist/pricewatch-android-$version.apk"
+    Move-Item -Force cmd/android/Pricewatch.apk "$dist/pricewatch-android-$version-arm64.apk"
 } else {
     Write-Warning "android build failed, APK skipped"
 }
