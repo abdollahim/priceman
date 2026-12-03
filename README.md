@@ -50,12 +50,14 @@ No cgo needed:
 Needs the Android SDK and NDK. Run from `cmd/android`:
 
     cd cmd/android
-    fyne package -os android -app-id com.pricewatch.android -name Pricewatch -icon ../desktop/icon.png
+    fyne package -os android/arm64 --release -app-id com.pricewatch.android -name Pricewatch -icon ../desktop/icon.png
 
 Add `-app-version 0.14.0` to set the APK version name.
 
 To give any build a version, add `-X main.version=<version>` inside the `-ldflags` quotes
 (for example `-ldflags "-s -w -X main.version=0.14.0"`).
+
+Note: the APK is built for arm64 (most Android phones from about 2017 onward). 32-bit-only devices are not supported.
 
 ## Configuration
 

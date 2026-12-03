@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.14.2] - 2026-12-04
+### Changed
+- Android APK is built for arm64 only and in release mode; download size reduced from about 117 MB to about 30 MB
+- Build and publish scripts name the APK with the `-arm64` suffix, and publish attaches it
+- Note: the APK does not support 32-bit-only Android devices
+
 ## [0.14.1] - 2026-12-04
 ### Changed
 - Android value column wraps instead of running off the screen

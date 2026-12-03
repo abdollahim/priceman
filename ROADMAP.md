@@ -2,7 +2,7 @@
 
 Status key: ✅ done · 🟡 in progress · ⬜ planned
 
-Current release: **v0.14.1**. Platforms: Linux headless service (VPS), Windows desktop, Android.
+Current release: **v0.14.2**. Platforms: Linux headless service (VPS), Windows desktop, Android.
 
 ---
 
@@ -53,9 +53,10 @@ Current release: **v0.14.1**. Platforms: Linux headless service (VPS), Windows d
 - ✅ Crypto rows show USD and rial (v0.14.0)
 - ✅ Persian section titles render on device (verified v0.14.0)
 - ✅ Value column fits the screen with wrapping, no sideways scroll (v0.14.1)
+- ✅ Android APK built for arm64, release mode, about 30 MB (v0.14.2)
 
 ### 1.6 Release and repo
-- ✅ Git tags v0.1.0 and v0.5.0 to v0.14.0; GitHub releases for each
+- ✅ tags line becomes v0.1.0 and v0.5.0 to v0.14.2; GitHub releases for each
 - ✅ `build.ps1` builds desktop, headless and Android for the current commit
 - ✅ `publish.ps1` builds and publishes only unpublished tags, from each tag's commit
 - ✅ Secrets kept out of the repo (`config.json` ignored); history scanned for tokens and chat IDs
