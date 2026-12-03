@@ -65,18 +65,8 @@ Current release: **v0.14.1**. Platforms: Linux headless service (VPS), Windows d
 
 ## 2. Next up (near term)
 
-Each block is one release, in order.
-
-### v0.14.0: Android, all sources and a real list
-- ✅ Show every item from the chosen sources (currency, gold, coins, crypto), not only USD and EUR
-- ✅ Group sections with titles and a table layout that fits a phone
-- ✅ Show items with errors as "unavailable" instead of hiding them
-- ✅ Persian section titles render on device
-
-### v0.14.1: Android value column and version on every platform
-- ✅ Value column wraps instead of running off the screen
-- ✅ Desktop window title shows version, commit and build time
-- ✅ Android build carries version, commit and build time metadata
+Each block is one release, in order. Finished releases are removed from here and
+recorded in section 1 and in `CHANGELOG.md`.
 
 ### v0.15.0: Android, settings and selection
 - ⬜ Settings screen: check or uncheck each item and source
