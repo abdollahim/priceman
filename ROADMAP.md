@@ -2,7 +2,7 @@
 
 Status key: ✅ done · 🟡 in progress · ⬜ planned
 
-Current release: **v0.13.0**. Platforms: Linux headless service (VPS), Windows desktop, Android.
+Current release: **v0.14.0**. Platforms: Linux headless service (VPS), Windows desktop, Android.
 
 ---
 
@@ -48,6 +48,9 @@ Current release: **v0.13.0**. Platforms: Linux headless service (VPS), Windows d
 - ✅ Refresh button fetches currency items and shows them
 - ✅ Shares `core` and `notify` with the other apps
 - ✅ APK attached to GitHub releases (when NDK is configured at publish time)
+- ✅ Shows all sources grouped by section, with Persian titles (v0.14.0)
+- ✅ Unavailable rows for failed items (v0.14.0)
+- ✅ Crypto rows show USD and rial (v0.14.0)
 
 ### 1.6 Release and repo
 - ✅ Git tags v0.1.0 and v0.5.0 to v0.13.0; GitHub releases for each
@@ -63,10 +66,10 @@ Current release: **v0.13.0**. Platforms: Linux headless service (VPS), Windows d
 Each block is one release, in order.
 
 ### v0.14.0: Android, all sources and a real list
-- ⬜ Show every item from the chosen sources (currency, gold, coins, crypto), not only USD and EUR
-- ⬜ Group sections with titles and a table layout that fits a phone
-- ⬜ Show items with errors as "unavailable" instead of hiding them
-- ⬜ Persian section titles in the Android font (check glyphs on device)
+- ✅ Show every item from the chosen sources (currency, gold, coins, crypto), not only USD and EUR
+- ✅ Group sections with titles and a table layout that fits a phone
+- ✅ Show items with errors as "unavailable" instead of hiding them
+- ✅ Persian section titles in the Android font (check glyphs on device)
 
 ### v0.15.0: Android, settings and selection
 - ⬜ Settings screen: check or uncheck each item and source

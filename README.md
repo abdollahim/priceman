@@ -19,13 +19,18 @@ in a Windows desktop window and sends scheduled messages to Telegram or Bale.
 
 Requirements: Go 1.22 or newer. `golang.org/x/image` is fetched automatically by `go build`.
 
+Android (APK; needs the Android SDK and NDK, run from `cmd/android`):
+
+    cd cmd/android
+    fyne package -os android -app-id com.pricewatch.android -name Pricewatch -app-version 0.14.0 -icon ../desktop/icon.png
+
 Desktop (Windows, needs gcc/MinGW-w64 for cgo):
 
-    go build -ldflags "-H=windowsgui -s -w -X main.version=0.12.1" -o pricewatch-desktop.exe ./cmd/desktop
+    go build -ldflags "-H=windowsgui -s -w -X main.version=0.14.0" -o pricewatch-desktop.exe ./cmd/desktop
 
 Headless (Linux server, no cgo):
 
-    GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -ldflags "-s -w -X main.version=0.12.1" -o pricewatch-headless ./cmd/headless
+    GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -ldflags "-s -w -X main.version=0.14.0" -o pricewatch-headless ./cmd/headless
 
 Or use the build script, which sets the version from git:
 
