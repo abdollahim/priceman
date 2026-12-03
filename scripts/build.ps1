@@ -14,12 +14,25 @@ New-Item -ItemType Directory -Force -Path $dist | Out-Null
 $env:GOOS = "windows"; $env:GOARCH = "amd64"; $env:CGO_ENABLED = "1"
 go build -ldflags "-H=windowsgui -s -w $flags" `
   -o "$dist/pricewatch-desktop-$version.exe" ./cmd/desktop
+if ($LASTEXITCODE -ne 0) { throw "desktop build failed" }
 
 # Linux headless (no cgo, runs on the VPS)
 $env:GOOS = "linux"; $env:GOARCH = "amd64"; $env:CGO_ENABLED = "0"
 go build -ldflags "-s -w $flags" `
   -o "$dist/pricewatch-headless-$version-linux-amd64" ./cmd/headless
+if ($LASTEXITCODE -ne 0) { throw "headless build failed" }
 
-# restore for local development
+# Android APK (needs the Android SDK and NDK; skipped with a warning if packaging fails)
 $env:GOOS = "windows"; $env:CGO_ENABLED = "1"
+Push-Location cmd/android
+fyne package -os android -app-id com.pricewatch.android -name Pricewatch `
+  -app-version $version -icon ../desktop/icon.png
+$apk = $LASTEXITCODE
+Pop-Location
+if ($apk -eq 0) {
+    Move-Item -Force cmd/android/Pricewatch.apk "$dist/pricewatch-android-$version.apk"
+} else {
+    Write-Warning "android build failed, APK skipped"
+}
+
 Write-Host "Built $version ($commit) into $dist/"

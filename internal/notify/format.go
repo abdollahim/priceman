@@ -8,6 +8,11 @@ import (
 	"pricewatch/internal/core"
 )
 
+// FmtNum adds thousands separators and trims trailing zeros.
+func FmtNum(f float64, prec int) string {
+	return fmtNum(f, prec)
+}
+
 // Format builds the message in the same layout as the cron message.
 // Errors show a generic line only, because raw error text can contain
 // characters that break Telegram Markdown.
