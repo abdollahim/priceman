@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.14.1] - 2026-12-04
+### Changed
+- Android value column wraps instead of running off the screen
+- Desktop window title shows version, commit and build time
+- Android build carries version, commit and build time metadata
+
 ## [0.14.0] - 2026-12-04
 ### Added
 - Android app shows every item from the currency, gold, coin and crypto sources, grouped by section with Persian titles

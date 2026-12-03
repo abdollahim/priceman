@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"strconv"
 	"strings"
 	"time"
@@ -18,7 +17,11 @@ import (
 	"pricewatch/internal/notify"
 )
 
-var version = "dev"
+var (
+	version = "dev"
+	commit  = "none"
+	date    = "unknown"
+)
 
 func main() {
 	a := app.NewWithID("com.pricewatch.android")
@@ -72,22 +75,25 @@ func render(list *fyne.Container, cfg core.Config, items []core.Item) {
 	list.Refresh()
 }
 
-// itemRow is one line: name on the left, value on the right.
+// itemRow: name on the left, value on the right. The value wraps instead of
+// running off the screen, so nothing needs horizontal scrolling.
 func itemRow(it core.Item) fyne.CanvasObject {
 	name := widget.NewLabel(it.Label)
-	if it.Err != nil {
-		value := widget.NewLabelWithStyle("unavailable", fyne.TextAlignTrailing, fyne.TextStyle{Italic: true})
-		return container.NewGridWithColumns(2, name, value)
-	}
+	name.Wrapping = fyne.TextWrapWord
 
 	var text string
-	if it.Kind == "crypto" {
-		text = fmt.Sprintf("%s  /  %s rial", fmtUSD(it.USD), notify.FmtNum(it.Rial, 0))
+	style := fyne.TextStyle{}
+	if it.Err != nil {
+		text, style.Italic = "unavailable", true
+	} else if it.Kind == "crypto" {
+		text = fmtUSD(it.USD) + " / " + notify.FmtNum(it.Rial, 0) + " rial"
 	} else {
 		text = notify.FmtNum(it.Live, 0)
 	}
-	value := widget.NewLabelWithStyle(text, fyne.TextAlignTrailing, fyne.TextStyle{})
-	return container.NewGridWithColumns(2, name, value)
+	value := widget.NewLabelWithStyle(text, fyne.TextAlignTrailing, style)
+	value.Wrapping = fyne.TextWrapWord
+
+	return container.NewBorder(nil, nil, nil, nil, container.NewGridWithColumns(2, name, value))
 }
 
 // fmtUSD shows two decimals for prices of 1 or more, and up to eight decimals below that.

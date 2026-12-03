@@ -68,7 +68,7 @@ func main() {
 	}
 
 	a := app.NewWithID("com.pricewatch.desktop")
-	w := a.NewWindow("Pricewatch " + version)
+	w := a.NewWindow("Pricewatch " + version + " (" + commit + ", " + date + ")")
 	w.Resize(fyne.NewSize(960, 720))
 
 	status := widget.NewLabel("Loading...")

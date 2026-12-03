@@ -2,7 +2,7 @@
 
 Status key: ✅ done · 🟡 in progress · ⬜ planned
 
-Current release: **v0.14.0**. Platforms: Linux headless service (VPS), Windows desktop, Android.
+Current release: **v0.14.1**. Platforms: Linux headless service (VPS), Windows desktop, Android.
 
 ---
 
@@ -52,7 +52,7 @@ Current release: **v0.14.0**. Platforms: Linux headless service (VPS), Windows d
 - ✅ Unavailable rows for failed items (v0.14.0)
 - ✅ Crypto rows show USD and rial (v0.14.0)
 - ✅ Persian section titles render on device (verified v0.14.0)
-- 🟡 Value column fits the screen with wrapping, no sideways scroll (v0.14.1)
+- ✅ Value column fits the screen with wrapping, no sideways scroll (v0.14.1)
 
 ### 1.6 Release and repo
 - ✅ Git tags v0.1.0 and v0.5.0 to v0.14.0; GitHub releases for each
@@ -74,9 +74,9 @@ Each block is one release, in order.
 - ✅ Persian section titles render on device
 
 ### v0.14.1: Android value column and version on every platform
-- 🟡 Value column wraps instead of running off the screen
-- ⬜ Desktop window title shows version, commit and build time
-- ⬜ Android build carries version, commit and build time metadata
+- ✅ Value column wraps instead of running off the screen
+- ✅ Desktop window title shows version, commit and build time
+- ✅ Android build carries version, commit and build time metadata
 
 ### v0.15.0: Android, settings and selection
 - ⬜ Settings screen: check or uncheck each item and source
