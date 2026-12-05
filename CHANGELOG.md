@@ -4,6 +4,17 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.16.0] - 2026-12-05
+### Added
+- Android app shows the stored snapshot on open, with the last-updated time and its age
+- Fetch on open only when the snapshot is older than the chosen interval (10, 30 or 60 minutes)
+- Refresh interval setting in Settings; reset restores the default
+- Manual Refresh allowed once every 3 minutes, with a countdown on the button
+### Changed
+- Settings and the list follow the selected items; deselected items are never shown, even if stored
+### Fixed
+- Stored snapshot is validated against the known sources and items; unknown or malformed entries are ignored
+
 ## [0.15.0] - 2026-12-05
 ### Added
 - Android settings: check or uncheck each source and each item; choices are stored in the app's private preferences

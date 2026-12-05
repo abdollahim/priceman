@@ -99,6 +99,8 @@ Tap **Settings** to choose which sources and items to show. Untick an item or a 
 section, then go Back and tap Refresh. Your choices stay on the phone, and **Reset to defaults**
 restores the full list. The About text at the bottom of Settings shows the version, commit and build time.
 
+When you open the app, it shows the last saved prices straight away and fetches new ones only if they are older than the refresh interval you chose in Settings (10, 30 or 60 minutes). Refresh can be used once every 3 minutes.
+
 ## Linux server setup
 
 These steps set up the headless service under systemd.

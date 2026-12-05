@@ -2,7 +2,7 @@
 
 Status key: ✅ done · 🟡 in progress · ⬜ planned
 
-Current release: **v0.15.0**. Platforms: Linux headless service (VPS), Windows desktop, Android.
+Current release: **v0.16.0**. Platforms: Linux headless service (VPS), Windows desktop, Android.
 
 ---
 
@@ -59,9 +59,13 @@ Current release: **v0.15.0**. Platforms: Linux headless service (VPS), Windows d
 - ✅ Settings: check or uncheck each source and item, stored in app preferences (v0.15.0)
 - ✅ Reset to defaults in settings (v0.15.0)
 - ✅ About shows version, commit and build time (v0.15.0)
+- ✅ Last-updated time and age shown from the stored snapshot on open (v0.16.0)
+- ✅ Fetch on open only when the snapshot is older than the interval (v0.16.0)
+- ✅ Refresh interval setting: 10, 30 or 60 minutes (v0.16.0)
+- ✅ Manual Refresh limited to once every 3 minutes, with countdown (v0.16.0)
 
 ### 1.6 Release and repo
-- ✅ Git tags v0.1.0 and v0.5.0 to v0.15.0; GitHub releases for each
+- ✅ Git tags v0.1.0 and v0.5.0 to v0.16.0; GitHub releases for each
 - ✅ `build.ps1` builds desktop, headless and Android for the current commit
 - ✅ `publish.ps1` builds and publishes only unpublished tags, from each tag's commit
 - ✅ Secrets kept out of the repo (`config.json` ignored); history scanned for tokens and chat IDs
@@ -73,12 +77,6 @@ Current release: **v0.15.0**. Platforms: Linux headless service (VPS), Windows d
 
 Each block is one release, in order. Finished releases are removed from here and
 recorded in section 1 and in `CHANGELOG.md`.
-
-### v0.16.0: Android, snapshot, interval and manual refresh
-- ⬜ Show "last updated" from the stored snapshot when the app opens
-- ⬜ Fetch on open only if the snapshot is older than the interval
-- ⬜ Manual Refresh with a minimum gap (at least 3 minutes); button disabled and shows the wait time
-- ⬜ Interval setting for background refresh (see battery rules below)
 
 ### v0.17.0: Android, price alerts
 - ⬜ Per-item alert thresholds (for example USD crosses 300 or 350 thousand toman)
