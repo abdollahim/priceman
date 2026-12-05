@@ -17,23 +17,20 @@ import (
 	"pricewatch/internal/notify"
 )
 
-var (
-	version = "dev"
-	commit  = "none"
-	date    = "unknown"
-)
-
 func main() {
 	a := app.NewWithID("com.pricewatch.android")
 	w := a.NewWindow("Pricewatch")
 	w.Resize(fyne.NewSize(400, 760))
-	cfg := defaultConfig()
+	base := defaultConfig()
+	p := a.Preferences()
 
 	status := widget.NewLabel("Ready")
 	list := container.NewVBox()
 	scroll := container.NewVScroll(list)
 
-	refresh := func() {
+	var refresh func()
+	refresh = func() {
+		cfg := selectedConfig(p, base)
 		status.SetText("Fetching...")
 		go func() {
 			ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
@@ -46,9 +43,20 @@ func main() {
 		}()
 	}
 
+	var mainView fyne.CanvasObject
 	btn := widget.NewButton("Refresh", refresh)
-	top := container.NewBorder(nil, nil, btn, nil, status)
-	w.SetContent(container.NewBorder(top, nil, nil, nil, scroll))
+	settingsBtn := widget.NewButton("Settings", func() {
+		w.SetContent(settingsScreen(a, base, func(changed bool) {
+			w.SetContent(mainView)
+			if changed {
+				refresh()
+			}
+		}))
+	})
+
+	top := container.NewBorder(nil, nil, container.NewHBox(btn, settingsBtn), nil, status)
+	mainView = container.NewBorder(top, nil, nil, nil, scroll)
+	w.SetContent(mainView)
 	w.ShowAndRun()
 }
 
