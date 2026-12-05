@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"strconv"
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/container"
@@ -53,7 +54,14 @@ func settingsScreen(a fyne.App, base core.Config, onBack func(changed bool)) fyn
 		changed = true
 		build()
 	})
-	bottom := container.NewVBox(reset, widget.NewSeparator(), widget.NewLabel(aboutText()))
+	intervalLabel := widget.NewLabel("Refresh interval on open (minutes)")
+	interval := widget.NewSelect([]string{"10", "30", "60"}, func(s string) {
+		if n, err := strconv.Atoi(s); err == nil {
+			p.SetInt(prefRefresh, n)
+		}
+	})
+	interval.SetSelected(strconv.Itoa(refreshMinutes(p)))
+	bottom := container.NewVBox(intervalLabel, interval, reset, widget.NewSeparator(), widget.NewLabel(aboutText()))
 
 	return container.NewBorder(top, bottom, nil, nil, container.NewVScroll(rows))
 }

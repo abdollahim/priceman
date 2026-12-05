@@ -28,28 +28,93 @@ func main() {
 	list := container.NewVBox()
 	scroll := container.NewVScroll(list)
 
-	var refresh func()
-	refresh = func() {
+	// All of these are read and written only on the UI thread (inside fyne.Do).
+	var (
+		lastFetch time.Time
+		fetching  bool
+	)
+
+	var refresh func(force bool)
+	btn := widget.NewButton("Refresh", func() { refresh(false) })
+
+	// updateUI sets the status line and the Refresh button state.
+	updateUI := func() {
+		if fetching {
+			status.SetText("Fetching...")
+			btn.SetText("Updating...")
+			btn.Disable()
+			return
+		}
+		if lastFetch.IsZero() {
+			status.SetText("Not updated yet")
+		} else {
+			status.SetText("Updated " + lastFetch.Format("15:04:05") + " (" + agoText(lastFetch) + ")")
+		}
+		if !lastFetch.IsZero() {
+			if wait := minManualGap - time.Since(lastFetch); wait > 0 {
+				btn.SetText("Refresh (" + mmss(wait) + ")")
+				btn.Disable()
+				return
+			}
+		}
+		btn.SetText("Refresh")
+		btn.Enable()
+	}
+
+	// refresh fetches the selected items. A manual refresh (force=false) is refused
+	// within minManualGap of the last fetch; forced refreshes skip that check.
+	refresh = func(force bool) {
+		if fetching {
+			return
+		}
+		if !force && !lastFetch.IsZero() && time.Since(lastFetch) < minManualGap {
+			return
+		}
 		cfg := selectedConfig(p, base)
-		status.SetText("Fetching...")
+		fetching = true
+		updateUI()
 		go func() {
 			ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 			defer cancel()
 			items := core.Collect(ctx, cfg)
 			fyne.Do(func() {
+				fetching = false
+				lastFetch = time.Now()
+				saveSnapshot(p, lastFetch, items)
 				render(list, cfg, items)
-				status.SetText("Updated " + time.Now().Format("15:04:05"))
+				updateUI()
 			})
 		}()
 	}
 
+	// Startup: show the stored snapshot straight away. Fetch only if there is no
+	// snapshot, or it is older than the chosen refresh interval.
+	if at, items, ok := loadSnapshot(p, base); ok {
+		lastFetch = at
+		render(list, selectedConfig(p, base), items)
+		if time.Since(at) >= time.Duration(refreshMinutes(p))*time.Minute {
+			refresh(true)
+		}
+	} else {
+		refresh(true)
+	}
+	updateUI()
+
+	// Keep the age text and the countdown current.
+	go func() {
+		t := time.NewTicker(time.Second)
+		defer t.Stop()
+		for range t.C {
+			fyne.Do(updateUI)
+		}
+	}()
+
 	var mainView fyne.CanvasObject
-	btn := widget.NewButton("Refresh", refresh)
 	settingsBtn := widget.NewButton("Settings", func() {
 		w.SetContent(settingsScreen(a, base, func(changed bool) {
 			w.SetContent(mainView)
 			if changed {
-				refresh()
+				refresh(true) // a selection change is a single fetch, not a manual refresh
 			}
 		}))
 	})
@@ -60,17 +125,22 @@ func main() {
 	w.ShowAndRun()
 }
 
-// render rebuilds the list: one section per source, in config order.
-// Items with errors are shown as unavailable instead of being hidden.
+// render rebuilds the list in config order, showing only the items that are
+// selected in cfg. Items with errors are shown as unavailable.
 func render(list *fyne.Container, cfg core.Config, items []core.Item) {
-	byGroup := map[string][]core.Item{}
+	byID := map[string]core.Item{}
 	for _, it := range items {
-		byGroup[it.Group] = append(byGroup[it.Group], it)
+		byID[it.Group+"|"+it.ID] = it
 	}
 
 	list.RemoveAll()
 	for _, src := range cfg.Sources {
-		rows := byGroup[src.Name]
+		var rows []core.Item
+		for _, ci := range src.Items {
+			if it, ok := byID[src.Name+"|"+ci.ID]; ok {
+				rows = append(rows, it)
+			}
+		}
 		if len(rows) == 0 {
 			continue
 		}

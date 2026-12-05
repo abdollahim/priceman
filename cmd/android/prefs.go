@@ -43,6 +43,7 @@ func resetSelection(p fyne.Preferences, base core.Config) {
 		p.RemoveValue(prefSource + src.Name)
 		for _, it := range src.Items {
 			p.RemoveValue(prefItem + it.ID)
+			p.RemoveValue(prefRefresh)
 		}
 	}
 }
