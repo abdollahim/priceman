@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.15.0] - 2026-12-05
+### Added
+- Android settings: check or uncheck each source and each item; choices are stored in the app's private preferences
+- Reset to defaults in settings
+- About text in settings shows version, commit and build time
+### Changed
+- Android refresh fetches only the selected sources and items
+### Fixed
+- Android version metadata now works. Version 0.14.1 listed it as delivered, but the About text showed `dev` until this release
+
 ## [0.14.2] - 2026-12-04
 ### Changed
 - Android APK is built for arm64 only and in release mode; download size reduced from about 117 MB to about 30 MB

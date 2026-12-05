@@ -6,8 +6,7 @@ on Windows and Android and sends scheduled messages to Telegram or Bale.
 
 ## Features
 - Desktop app (Windows, Fyne): tables, icons, tray, change notifications
-- Android app: all sources grouped by section, refresh on demand
-- Headless service: clock-aligned price messages per recipient
+- Android app: all sources grouped by section, Settings to choose which sources and items to show, refresh on demand- Headless service: clock-aligned price messages per recipient
 - Scheduled performance charts as grid images, per coin or metal
 - Scheduled car price list from the catalog API, cheapest first, split into messages of 10
 - Telegram or Bale, selected in `config.json`
@@ -47,17 +46,20 @@ No cgo needed:
 
 ### Android only
 
-Needs the Android SDK and NDK. Run from `cmd/android`:
+Needs the Android SDK and NDK. Easiest from the project root with the build script,
+which also fills in the version, commit and build time shown in the app's Settings:
+
+    powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1
+
+The output is `dist\pricewatch-android-<version>-arm64.apk`.
+
+To package by hand (the About text in Settings will show `dev`):
 
     cd cmd/android
-    fyne package -os android/arm64 --release -app-id com.pricewatch.android -name Pricewatch -icon ../desktop/icon.png
+    fyne package -os android/arm64 --release -app-id com.pricewatch.android -name Pricewatch -app-version 0.15.0 -icon ../desktop/icon.png
 
-Add `-app-version 0.14.0` to set the APK version name.
-
-To give any build a version, add `-X main.version=<version>` inside the `-ldflags` quotes
-(for example `-ldflags "-s -w -X main.version=0.14.0"`).
-
-Note: the APK is built for arm64 (most Android phones from about 2017 onward). 32-bit-only devices are not supported.
+The APK is built for arm64, which covers most Android phones from about 2017 onward.
+32-bit-only devices are not supported by this build.
 
 ## Configuration
 
@@ -92,6 +94,10 @@ the shortcut's "Start in" folder to the install folder.
 
 Install the APK from the GitHub release (or `dist\`) on your phone, open Pricewatch and tap
 Refresh. Allow installation from the app you used to open the file if Android asks.
+
+Tap **Settings** to choose which sources and items to show. Untick an item or a whole
+section, then go Back and tap Refresh. Your choices stay on the phone, and **Reset to defaults**
+restores the full list. The About text at the bottom of Settings shows the version, commit and build time.
 
 ## Linux server setup
 

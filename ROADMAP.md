@@ -2,7 +2,7 @@
 
 Status key: ✅ done · 🟡 in progress · ⬜ planned
 
-Current release: **v0.14.2**. Platforms: Linux headless service (VPS), Windows desktop, Android.
+Current release: **v0.15.0**. Platforms: Linux headless service (VPS), Windows desktop, Android.
 
 ---
 
@@ -42,21 +42,26 @@ Current release: **v0.14.2**. Platforms: Linux headless service (VPS), Windows d
 - ✅ System tray (Show, Refresh, Quit), hide on close
 - ✅ Windows notifications on value change
 - ✅ Status line with updated and next times
+- ✅ Window title shows version, commit and build time (v0.14.1)
 
 ### 1.5 Android app (`cmd/android`)
-- ✅ Fyne app builds to APK through `fyne package`
+- ✅ Fyne app builds to APK through the build script
 - ✅ Refresh button and last-updated time
 - ✅ Shares `core` and `notify` with the other apps
-- ✅ APK attached to GitHub releases (when NDK is configured at publish time)
+- ✅ APK attached to GitHub releases
 - ✅ Shows all sources grouped by section, with Persian titles (v0.14.0)
 - ✅ Unavailable rows for failed items (v0.14.0)
 - ✅ Crypto rows show USD and rial (v0.14.0)
-- ✅ Persian section titles render on device (verified v0.14.0)
-- ✅ Value column fits the screen with wrapping, no sideways scroll (v0.14.1)
-- ✅ Android APK built for arm64, release mode, about 30 MB (v0.14.2)
+- ✅ Persian section titles render on device (v0.14.0)
+- ✅ Value column wraps instead of running off the screen (v0.14.1)
+- ✅ Version metadata in the build (v0.14.1; visible in the app from v0.15.0)
+- ✅ arm64 release APK in release mode, about 30 MB (v0.14.2)
+- ✅ Settings: check or uncheck each source and item, stored in app preferences (v0.15.0)
+- ✅ Reset to defaults in settings (v0.15.0)
+- ✅ About shows version, commit and build time (v0.15.0)
 
 ### 1.6 Release and repo
-- ✅ tags line becomes v0.1.0 and v0.5.0 to v0.14.2; GitHub releases for each
+- ✅ Git tags v0.1.0 and v0.5.0 to v0.15.0; GitHub releases for each
 - ✅ `build.ps1` builds desktop, headless and Android for the current commit
 - ✅ `publish.ps1` builds and publishes only unpublished tags, from each tag's commit
 - ✅ Secrets kept out of the repo (`config.json` ignored); history scanned for tokens and chat IDs
@@ -68,12 +73,6 @@ Current release: **v0.14.2**. Platforms: Linux headless service (VPS), Windows d
 
 Each block is one release, in order. Finished releases are removed from here and
 recorded in section 1 and in `CHANGELOG.md`.
-
-### v0.15.0: Android, settings and selection
-- ⬜ Settings screen: check or uncheck each item and source
-- ⬜ Store selection and preferences locally (Fyne preferences), read only by the app
-- ⬜ Reset to defaults button
-- ⬜ Android About screen shows version, commit and build time
 
 ### v0.16.0: Android, snapshot, interval and manual refresh
 - ⬜ Show "last updated" from the stored snapshot when the app opens
@@ -114,6 +113,7 @@ recorded in section 1 and in `CHANGELOG.md`.
 - ⬜ Google Play listing: screenshots, description, content rating, data safety form
 - ⬜ Target SDK and permissions review (only `INTERNET`, plus notification permission on Android 13+)
 - ⬜ Test on several devices and Android versions; crash reporting off by default
+- ⬜ Turn off cloud backup of app data (`allowBackup=false`); needs manifest support in the packager
 
 ### Desktop
 - ⬜ Settings window: per-item checkboxes, writing `enabled` back to `config.json` with `json.MarshalIndent`
@@ -146,14 +146,14 @@ recorded in section 1 and in `CHANGELOG.md`.
 Goal: a user cannot change behavior by editing files on the device, and the app holds no secrets.
 
 - **No secrets on the phone.** The phone never holds a bot token or chat ID. Telegram and Bale sending stays on the VPS.
-- **Settings in private app storage.** Preferences live in the app sandbox, not in a file a user can open.
-- **Validated input.** Settings are read through typed code with allow-lists: source names, item IDs and interval ranges come from code, not from free text.
+- **Settings in private app storage.** Preferences live in the app sandbox, not in a file a user can open. Done in v0.15.0; values are not encrypted, so a rooted device can read them.
+- **Validated input.** Settings are read through typed code with allow-lists: only source and item IDs from `defaultConfig()` are read, and unknown keys are ignored.
 - **Signed APK.** Release builds use one keystore, kept outside the repo. Updates must be signed by the same key.
 - **Minimal permissions.** `INTERNET`, plus `POST_NOTIFICATIONS` on Android 13+.
 - **No cleartext traffic.** All sources are HTTPS; the network security config refuses cleartext.
 - **No exported components** unless required.
 - **Safe parsing.** Unexpected HTML or JSON fails cleanly; a bad response never overwrites the last good snapshot.
-- **No debug logging of settings or responses** in release builds.
+- **No debug logging of settings or responses** in release builds. Release mode is used for the APK since v0.14.2.
 - **Rooted devices.** The app cannot fully stop a rooted device from editing its sandbox. The design limits the damage: no secrets are stored there, and the snapshot is display data only.
 
 ---
@@ -164,9 +164,14 @@ Goal: a user cannot change behavior by editing files on the device, and the app 
 2. **Background refresh:** WorkManager (battery-friendly, OS-chosen times) or exact alarms (with a battery warning)?
 3. **Store target:** Google Play only, or also direct APK download from GitHub?
 4. **Language:** English only for store v1, or Persian UI from the start?
+5. **32-bit devices:** keep arm64 only, or add a separate armv7 APK as a second file?
 
 ---
 
 ## 6. Keeping this file current
 
-Move an item to ✅ in the same commit as the release that delivers it, and link the release in `CHANGELOG.md`.
+When a release is tagged, in the same commit:
+1. Move its finished items into section 1 under the right platform, with `(vX.Y.Z)`.
+2. Delete its block from section 2.
+3. Add the matching entry to `CHANGELOG.md`.
+4. Update the "Current release" line and the tag range in section 1.6.
