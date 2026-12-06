@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.16.4] - 2026-12-06
+### Changed
+- Desktop app ID is `com.priceman.desktop`; notifications, tray menu and window text use Priceman
+- Example config log path uses `/var/log/priceman`
+### Removed
+- Old local release scripts (replaced by `scripts/publish.ps1`)
+
 ## [0.16.3] - 2026-12-06
 ### Changed
 - Product renamed to Priceman: repository, Go module, binary names, window titles, About text and version output
