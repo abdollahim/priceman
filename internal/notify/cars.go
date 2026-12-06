@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"pricewatch/internal/core"
+	"priceman/internal/core"
 )
 
 // FormatCars builds one message for a slice of cars.

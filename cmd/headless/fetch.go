@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"time"
 
-	"pricewatch/internal/core"
-	"pricewatch/internal/notify"
+	"priceman/internal/core"
+	"priceman/internal/notify"
 )
 
 // fetchAll fetches prices, charts and cars in one cycle and stores the snapshot.

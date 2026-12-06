@@ -3,8 +3,8 @@ package main
 import (
 	"time"
 
-	"pricewatch/internal/core"
-	"pricewatch/internal/notify"
+	"priceman/internal/core"
+	"priceman/internal/notify"
 )
 
 // Last handled slot per recipient, per message kind. Only the send loop touches these.

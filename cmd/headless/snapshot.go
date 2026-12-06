@@ -4,7 +4,7 @@ import (
 	"sync"
 	"time"
 
-	"pricewatch/internal/core"
+	"priceman/internal/core"
 )
 
 // ChartSeries is one fetched chart, ready to render.

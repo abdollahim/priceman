@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"pricewatch/internal/core"
-	"pricewatch/internal/notify"
+	"priceman/internal/core"
+	"priceman/internal/notify"
 )
 
 // sendPhotoRetry retries a photo upload with a growing pause between attempts.

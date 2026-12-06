@@ -8,7 +8,7 @@ import (
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/widget"
 
-	"pricewatch/internal/core"
+	"priceman/internal/core"
 )
 
 // settingsScreen lists every source and item with a checkbox.

@@ -1,6 +1,6 @@
 package main
 
-import "pricewatch/internal/core"
+import "priceman/internal/core"
 
 // defaultConfig holds the sources shown on the phone. Values mirror config.json.
 // The phone only fetches and displays; it never sends messages and holds no token.

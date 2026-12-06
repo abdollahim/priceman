@@ -3,7 +3,7 @@ package main
 import (
 	"fyne.io/fyne/v2"
 
-	"pricewatch/internal/core"
+	"priceman/internal/core"
 )
 
 // Preference keys. Only keys built from IDs in defaultConfig() are ever read,

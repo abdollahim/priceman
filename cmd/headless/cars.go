@@ -1,8 +1,8 @@
 package main
 
 import (
-	"pricewatch/internal/core"
-	"pricewatch/internal/notify"
+	"priceman/internal/core"
+	"priceman/internal/notify"
 	"time"
 )
 

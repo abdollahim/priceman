@@ -19,7 +19,7 @@ import (
 	"fyne.io/fyne/v2/theme"
 	"fyne.io/fyne/v2/widget"
 
-	"pricewatch/internal/core"
+	"priceman/internal/core"
 )
 
 // groupColor is the accent color per group, used for the section background.

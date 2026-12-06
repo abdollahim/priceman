@@ -9,7 +9,7 @@ import (
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/widget"
 
-	"pricewatch/internal/core"
+	"priceman/internal/core"
 )
 
 // iconSize controls the size of every item icon. Change it to make icons bigger.

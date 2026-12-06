@@ -1,4 +1,4 @@
-module pricewatch
+module priceman
 
 go 1.27.3
 

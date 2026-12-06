@@ -10,7 +10,7 @@ import (
 
 	"fyne.io/fyne/v2"
 
-	"pricewatch/internal/core"
+	"priceman/internal/core"
 )
 
 const (

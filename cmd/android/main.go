@@ -13,8 +13,8 @@ import (
 
 	_ "time/tzdata"
 
-	"pricewatch/internal/core"
-	"pricewatch/internal/notify"
+	"priceman/internal/core"
+	"priceman/internal/notify"
 )
 
 func main() {

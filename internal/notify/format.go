@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"pricewatch/internal/core"
+	"priceman/internal/core"
 )
 
 // FmtNum adds thousands separators and trims trailing zeros.
