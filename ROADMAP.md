@@ -92,6 +92,8 @@ Each block is one release, in order. Finished releases are removed from here and
 - ⬜ Bearer read token, compared in constant time; rotating it is a config change
 - ⬜ Per-token and per-IP rate limit
 - ⬜ Health reports snapshot age and the last error per source
+- ⬜ Per-device daily quota for snapshot reads and file downloads (keyed on a random device ID, not on IP alone)
+- ⬜ Global daily bandwidth budget for the mirror; requests over budget get HTTP 429 with a retry time
 
 ### v0.17.1: Signed requests and encrypted responses
 - ⬜ Each request carries a timestamp and a random nonce, signed with HMAC-SHA256 over method, path, timestamp and nonce
@@ -106,6 +108,15 @@ Each block is one release, in order. Finished releases are removed from here and
 - ⬜ Keep the newest N versions (configurable), prune older ones
 - ⬜ `/v1/release/latest`: version, notes summary, file names, sizes and SHA-256 values
 - ⬜ `/v1/release/files/<name>`: serves a mirrored file
+- ⬜ Downloads served through a CDN with long cache lifetimes; each version's files are immutable
+- ⬜ Per-device daily download limit (for example 3 files per day)
+
+### v0.17.3: Usage logs and statistics (server)
+- ⬜ Random device ID per install, generated on first launch and stored in app preferences; sent with each request, never used as a secret
+- ⬜ Access log when debug is enabled, rotated; fields: time, endpoint, client IP, device ID, app version, platform, OS version, result
+- ⬜ Daily aggregated statistics: unique devices, versions in use, platforms and endpoint use. Counts only, no per-request history kept
+- ⬜ Desktop uses a random install ID too; no hardware fingerprint is collected
+- ⬜ Privacy policy item: what is logged, how long IPs are kept, and how to opt out of statistics
 
 ### v0.18.0: Android source setting (Server, Direct, Auto)
 - ⬜ Server address is a DNS name built into the app (for example `dl.pricewatch.ir`); when the server IP changes, only the DNS record changes, not the app
@@ -131,6 +142,15 @@ Each block is one release, in order. Finished releases are removed from here and
 - ⬜ Detect a crossing between two snapshots (above or below)
 - ⬜ Device notification on crossing, once per crossing, not repeated every refresh
 - ⬜ Alert list in settings; enable or disable each alert
+
+### v0.21.0: Modern Android UI (after server work)
+- ⬜ Custom theme: dark and light following the system, type scale, spacing rules
+- ⬜ Bottom navigation: Prices, Charts, Cars, Settings
+- ⬜ Cards per section with a clear value column and change indicators
+- ⬜ Pull to refresh; loading placeholders instead of blank screens
+- ⬜ Friendly status text ("Updated 2 min ago")
+- ⬜ App icon set at all densities, splash screen
+- ⬜ Decision recorded: Fyne custom look (default) or native Kotlin UI for the store version
 
 ---
 
@@ -162,14 +182,13 @@ Each block is one release, in order. Finished releases are removed from here and
 - ⬜ Cars screen: cheapest list with condition, stock, colors; pull to refresh
 - ⬜ Image and list loading with caching in the app's private storage
 
-### Android UI and store readiness
-- ⬜ Visual design: app bar, cards per section, dark and light theme that follows the system
+### Android store readiness
+- ⬜ Visual design details are in v0.21.0; this block covers only what the store needs
 - ⬜ Persian UI language option; right-to-left layout for Persian labels
-- ⬜ App icon set at all densities; splash screen
 - ⬜ Launcher name and metadata: app-id, version code, version name
 - ⬜ Store build flag: no update check, no direct APK download, store update path only
 - ⬜ Release signing with a keystore kept outside the repo (never committed)
-- ⬜ Privacy policy: the app stores settings on the device and sends no personal data
+- ⬜ Privacy policy for the app: settings stay on the device, and what the server logs (see v0.17.3)
 - ⬜ Google Play listing: screenshots, description, content rating, data safety form
 - ⬜ Target SDK and permissions review (only `INTERNET`, plus notification permission on Android 13+)
 - ⬜ Test on several devices and Android versions; crash reporting off by default
@@ -217,9 +236,11 @@ Goal: a user cannot change behavior by editing files on the device, the app hold
 - **Server data in transit and in the response.** TLS for transport (v0.17.0), signed requests and encrypted responses (v0.17.1). The key in the APK can be extracted, so this limits casual scraping and replay; it does not stop a determined reverse engineer.
 - **Read-only server API for apps.** Apps can only read. Nothing in the app can change server state.
 - **Checksums before install.** Downloaded files are verified against the SHA-256 digest from the server manifest before they are opened.
+- **Abuse limits.** Per-device quotas, a global bandwidth budget, and CDN caching for downloads (v0.17.0 to v0.17.2).
+- **Random IDs, not fingerprints.** Devices and desktop installs use a random ID for quotas and statistics. No hardware fingerprint is collected.
 - **No exported components** unless required.
 - **Safe parsing.** Unexpected HTML or JSON fails cleanly; a bad response never overwrites the last good snapshot.
-- **No debug logging of settings or responses** in release builds. Release mode is used for the APK since v0.14.2.
+- **No debug logging of settings or responses** in release builds. Release mode is used for the APK since v0.14.2. Server access logs are written only when debug is on, and are rotated.
 - **Rooted devices.** The app cannot fully stop a rooted device from editing its sandbox or reading its keys. The design limits the damage: no messaging secrets are stored there, and the data is display data only.
 
 ---
@@ -234,6 +255,8 @@ Goal: a user cannot change behavior by editing files on the device, the app hold
 6. **Server access:** public read API, token-gated, or only for your own apps?
 7. **Server behind a CDN proxy** (for example Cloudflare, which also hides the origin IP), or direct to the VPS?
 8. **Update notes in the app:** show the full changelog section, or only the first lines?
+9. **Android UI approach:** Fyne custom look, or a native Kotlin UI for the store version?
+10. **Statistics opt-out:** is it opt-in, or opt-out with a clear switch in settings?
 
 ---
 
