@@ -2,7 +2,7 @@
 
 Status key: ✅ done · 🟡 in progress · ⬜ planned
 
-Current release: **v0.16.2**. Platforms: Linux headless service (VPS), Windows desktop, Android.
+Current release: **v0.16.3**. Platforms: Linux headless service (VPS), Windows desktop, Android.
 
 Rule: one sub-version at a time. Each sub-version is one release with its own changelog section.
 Items move to section 1 when their release is tagged.
@@ -71,7 +71,7 @@ Items move to section 1 when their release is tagged.
 - ✅ Status line names the sources that failed in the last fetch (v0.16.1)
 
 ### 1.6 Release and repo
-- ✅ Git tags v0.1.0 and v0.5.0 to v0.16.2; GitHub releases for each
+- ✅ Git tags v0.1.0 and v0.5.0 to v0.16.3; GitHub releases for each
 - ✅ `build.ps1` builds desktop, headless and Android for the current commit
 - ✅ `publish.ps1` builds and publishes only unpublished tags, from each tag's commit
 - ✅ Release notes with the changelog section, commit, build time, SHA-256 checksums and compare link (v0.16.2)
