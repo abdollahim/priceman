@@ -67,7 +67,7 @@ func main() {
 		titles[s.Name] = s.Title
 	}
 
-	a := app.NewWithID("com.pricewatch.desktop")
+	a := app.NewWithID("com.priceman.desktop")
 	w := a.NewWindow("Priceman " + version + " (" + commit + ", " + date + ")")
 	w.Resize(fyne.NewSize(960, 720))
 
@@ -131,7 +131,7 @@ func main() {
 	})
 
 	if desk, ok := a.(desktop.App); ok {
-		menu := fyne.NewMenu("Pricewatch",
+		menu := fyne.NewMenu("Priceman",
 			fyne.NewMenuItem("Show", func() {
 				w.Show()
 				w.RequestFocus()
@@ -223,7 +223,7 @@ func notifyChanges(a fyne.App, cfg core.Config, items []core.Item) {
 	if len(parts) > maxShown {
 		msg += fmt.Sprintf(" | +%d more", len(parts)-maxShown)
 	}
-	msg += ". Open Pricewatch for details."
+	msg += ". Open Priceman for details."
 
 	a.SendNotification(fyne.NewNotification("Price update", msg))
 }

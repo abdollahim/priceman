@@ -1,6 +1,6 @@
 {
   "debug": true,
-  "log": { "enabled": false, "path": "/var/log/pricewatch/service.log" },
+  "log": { "enabled": false, "path": "/var/log/priceman/service.log" },
   "interval_minutes": 20,
   "skip_days": ["friday"],
   "active_hours": {
