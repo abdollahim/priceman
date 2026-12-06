@@ -33,27 +33,27 @@ function Restore-AndroidBuildInfo {
 # Windows desktop (cgo on, GUI subsystem, no console window)
 $env:GOOS = "windows"; $env:GOARCH = "amd64"; $env:CGO_ENABLED = "1"
 go build -ldflags "-H=windowsgui -s -w $flags" `
-  -o "$dist/pricewatch-desktop-$version.exe" ./cmd/desktop
+  -o "$dist/priceman-desktop-$version.exe" ./cmd/desktop
 if ($LASTEXITCODE -ne 0) { throw "desktop build failed" }
 
 # Linux headless (no cgo, runs on the VPS)
 $env:GOOS = "linux"; $env:GOARCH = "amd64"; $env:CGO_ENABLED = "0"
 go build -ldflags "-s -w $flags" `
-  -o "$dist/pricewatch-headless-$version-linux-amd64" ./cmd/headless
+  -o "$dist/priceman-headless-$version-linux-amd64" ./cmd/headless
 if ($LASTEXITCODE -ne 0) { throw "headless build failed" }
 
 # Android APK, arm64 only, release mode (needs the Android SDK and NDK)
 $env:GOOS = "windows"; $env:CGO_ENABLED = "1"
 Write-AndroidBuildInfo $version $commit $built
 Push-Location cmd/android
-fyne package -os android/arm64 --release -app-id com.pricewatch.android -name Pricewatch `
+fyne package -os android/arm64 --release -app-id com.priceman.android -name Priceman `
   -app-version $version -icon ../desktop/icon.png
 $apk = $LASTEXITCODE
 Pop-Location
 Restore-AndroidBuildInfo
 
 if ($apk -eq 0) {
-    Move-Item -Force cmd/android/Pricewatch.apk "$dist/pricewatch-android-$version-arm64.apk"
+    Move-Item -Force cmd/android/Priceman.apk "$dist/priceman-android-$version-arm64.apk"
 } else {
     Write-Warning "android build failed, APK skipped"
 }

@@ -133,18 +133,18 @@ foreach ($tag in $targets) {
     }
 
     $flags   = "-X main.version=$v -X main.commit=$commit -X main.date=$built"
-    $apkName = "pricewatch-android-$v-arm64.apk"
+    $apkName = "priceman-android-$v-arm64.apk"
     $apkPath = "$dist\$apkName"
     $desk = 1; $head = 1; $apk = 1
 
     git checkout -q $tag
     try {
         $env:GOOS = "windows"; $env:GOARCH = "amd64"; $env:CGO_ENABLED = "1"
-        go build -ldflags "-H=windowsgui -s -w $flags" -o "$dist\pricewatch-desktop-$v.exe" ./cmd/desktop
+        go build -ldflags "-H=windowsgui -s -w $flags" -o "$dist\priceman-desktop-$v.exe" ./cmd/desktop
         $desk = $LASTEXITCODE
 
         $env:GOOS = "linux"; $env:GOARCH = "amd64"; $env:CGO_ENABLED = "0"
-        go build -ldflags "-s -w $flags" -o "$dist\pricewatch-headless-$v-linux-amd64" ./cmd/headless
+        go build -ldflags "-s -w $flags" -o "$dist\priceman-headless-$v-linux-amd64" ./cmd/headless
         $head = $LASTEXITCODE
 
         # Android only exists in tags that contain cmd/android
@@ -152,12 +152,12 @@ foreach ($tag in $targets) {
         if (Test-Path cmd/android) {
             Write-AndroidBuildInfo $v $commit $built
             Push-Location cmd/android
-            fyne package -os android/arm64 --release -app-id com.pricewatch.android -name Pricewatch `
+            fyne package -os android/arm64 --release -app-id com.priceman.android -name Priceman `
                 -app-version $v -icon ../desktop/icon.png
             $apk = $LASTEXITCODE
             Pop-Location
             git checkout -- cmd/android/buildinfo.go
-            if ($apk -eq 0) { Move-Item -Force cmd/android/Pricewatch.apk $apkPath }
+            if ($apk -eq 0) { Move-Item -Force cmd/android/Priceman.apk $apkPath }
         }
     } finally {
         $env:GOOS = "windows"; $env:CGO_ENABLED = "1"
@@ -165,7 +165,7 @@ foreach ($tag in $targets) {
     }
 
     if ($desk -eq 0 -and $head -eq 0) {
-        $assets = @("$dist\pricewatch-desktop-$v.exe", "$dist\pricewatch-headless-$v-linux-amd64")
+        $assets = @("$dist\priceman-desktop-$v.exe", "$dist\priceman-headless-$v-linux-amd64")
         if ($apk -eq 0 -and (Test-Path $apkPath)) { $assets += $apkPath }
         $text = New-ReleaseNotes $tag $commit $built $body (Get-ChecksumRows $assets)
         $file = Save-Notes $tag $text

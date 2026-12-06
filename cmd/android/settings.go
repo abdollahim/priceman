@@ -68,5 +68,5 @@ func settingsScreen(a fyne.App, base core.Config, onBack func(changed bool)) fyn
 
 // aboutText is shown at the bottom of settings: version, commit and build time.
 func aboutText() string {
-	return fmt.Sprintf("Pricewatch %s\nCommit: %s\nBuilt: %s", buildVersion, buildCommit, buildDate)
+	return fmt.Sprintf("Priceman %s\nCommit: %s\nBuilt: %s", buildVersion, buildCommit, buildDate)
 }

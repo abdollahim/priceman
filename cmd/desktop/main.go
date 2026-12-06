@@ -44,7 +44,7 @@ func main() {
 	flag.BoolVar(showVersion, "v", false, "print version and exit (short)")
 	flag.Parse()
 	if *showVersion {
-		fmt.Printf("pricewatch %s (commit %s, built %s)\n", version, commit, date)
+		fmt.Printf("priceman %s (commit %s, built %s)\n", version, commit, date)
 		return
 	}
 
@@ -68,7 +68,7 @@ func main() {
 	}
 
 	a := app.NewWithID("com.pricewatch.desktop")
-	w := a.NewWindow("Pricewatch " + version + " (" + commit + ", " + date + ")")
+	w := a.NewWindow("Priceman " + version + " (" + commit + ", " + date + ")")
 	w.Resize(fyne.NewSize(960, 720))
 
 	status := widget.NewLabel("Loading...")

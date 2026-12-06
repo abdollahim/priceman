@@ -37,7 +37,7 @@ func main() {
 	flag.BoolVar(showVersion, "v", false, "print version and exit (short)")
 	flag.Parse()
 	if *showVersion {
-		fmt.Printf("pricewatch %s (commit %s, built %s)\n", version, commit, date)
+		fmt.Printf("priceman %s (commit %s, built %s)\n", version, commit, date)
 		return
 	}
 	
