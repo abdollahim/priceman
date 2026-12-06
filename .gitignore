@@ -9,6 +9,8 @@ config.json
 *.exe
 priceman-headless
 priceman-headless-linux
+pricewatch-headless
+pricewatch-headless-linux
 
 # logs
 logs/
