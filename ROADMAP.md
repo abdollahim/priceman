@@ -1,4 +1,4 @@
-# Pricewatch Roadmap
+# Priceman Roadmap
 
 Status key: ✅ done · 🟡 in progress · ⬜ planned
 
@@ -78,6 +78,7 @@ Items move to section 1 when their release is tagged.
 - ✅ `publish.ps1 -NotesOnly` rewrites notes of existing releases without rebuilding (v0.16.2)
 - ✅ Secrets kept out of the repo (`config.json` ignored); history scanned for tokens and chat IDs
 - ✅ Public repo; private contact email in git identity
+- ✅ Renamed to Priceman; new asset names (v0.16.3)
 
 ---
 
@@ -119,7 +120,7 @@ Each block is one release, in order. Finished releases are removed from here and
 - ⬜ Privacy policy item: what is logged, how long IPs are kept, and how to opt out of statistics
 
 ### v0.18.0: Android source setting (Server, Direct, Auto)
-- ⬜ Server address is a DNS name built into the app (for example `dl.pricewatch.ir`); when the server IP changes, only the DNS record changes, not the app
+- ⬜ Server address is a DNS name built into the app (for example `dl.priceman.ir`); when the server IP changes, only the DNS record changes, not the app
 - ⬜ Settings: Auto, Server or Direct
 - ⬜ Auto uses the server, and falls back to Direct when the server is unreachable or its snapshot is older than three intervals
 - ⬜ Status line shows the source used

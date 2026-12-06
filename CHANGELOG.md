@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.16.3] - 2026-12-06
+### Changed
+- Product renamed to Priceman: repository, Go module, binary names, window titles, About text and version output
+- Release assets are named `priceman-desktop-<version>.exe`, `priceman-headless-<version>-linux-amd64` and `priceman-android-<version>-arm64.apk`
+- Older releases keep their `pricewatch-*` asset names
+
 ## [0.16.2] - 2026-12-06
 ### Changed
 - Release notes include the changelog section for that version, the commit and build time, SHA-256 checksums of each file, and a compare link to the previous release
