@@ -28,16 +28,17 @@ func main() {
 	list := container.NewVBox()
 	scroll := container.NewVScroll(list)
 
-	// All of these are read and written only on the UI thread (inside fyne.Do).
+	// Read and written only on the UI thread (inside fyne.Do).
 	var (
 		lastFetch time.Time
 		fetching  bool
+		failNote  string
 	)
 
 	var refresh func(force bool)
+	var showSnapshot func()
 	btn := widget.NewButton("Refresh", func() { refresh(false) })
 
-	// updateUI sets the status line and the Refresh button state.
 	updateUI := func() {
 		if fetching {
 			status.SetText("Fetching...")
@@ -45,11 +46,14 @@ func main() {
 			btn.Disable()
 			return
 		}
+		var line string
 		if lastFetch.IsZero() {
-			status.SetText("Not updated yet")
+			line = "Not updated yet"
 		} else {
-			status.SetText("Updated " + lastFetch.Format("15:04:05") + " (" + agoText(lastFetch) + ")")
+			line = "Updated " + lastFetch.Format("15:04:05") + " (" + agoText(lastFetch) + ")"
 		}
+		status.SetText(line + failNote)
+
 		if !lastFetch.IsZero() {
 			if wait := minManualGap - time.Since(lastFetch); wait > 0 {
 				btn.SetText("Refresh (" + mmss(wait) + ")")
@@ -74,24 +78,44 @@ func main() {
 		fetching = true
 		updateUI()
 		go func() {
-			ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+			// Long enough for a few retries of the large crypto page on a slow network.
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 			defer cancel()
 			items := core.Collect(ctx, cfg)
 			fyne.Do(func() {
 				fetching = false
-				lastFetch = time.Now()
-				saveSnapshot(p, lastFetch, items)
-				render(list, cfg, items)
+				now := time.Now()
+				saveSnapshot(p, buildSnapshot(p, items, now))
+				lastFetch = now
+				showSnapshot()
 				updateUI()
 			})
 		}()
 	}
 
+	// showSnapshot draws the stored snapshot for the current selection, and
+	// records any source that failed in the last fetch for the status line.
+	showSnapshot = func() {
+		cfg := selectedConfig(p, base)
+		_, items, stale, ok := loadSnapshot(p, base)
+		if !ok {
+			list.RemoveAll()
+			list.Refresh()
+			failNote = ""
+			return
+		}
+		render(list, cfg, items, stale)
+		failNote = ""
+		if failed := failedSources(cfg, items); len(failed) > 0 {
+			failNote = " · failed: " + strings.Join(failed, ", ")
+		}
+	}
+
 	// Startup: show the stored snapshot straight away. Fetch only if there is no
 	// snapshot, or it is older than the chosen refresh interval.
-	if at, items, ok := loadSnapshot(p, base); ok {
+	if at, _, _, ok := loadSnapshot(p, base); ok {
 		lastFetch = at
-		render(list, selectedConfig(p, base), items)
+		showSnapshot()
 		if time.Since(at) >= time.Duration(refreshMinutes(p))*time.Minute {
 			refresh(true)
 		}
@@ -114,7 +138,7 @@ func main() {
 		w.SetContent(settingsScreen(a, base, func(changed bool) {
 			w.SetContent(mainView)
 			if changed {
-				refresh(true) // a selection change is a single fetch, not a manual refresh
+				refresh(true) // a selection change is one fetch, not a manual refresh
 			}
 		}))
 	})
@@ -125,9 +149,9 @@ func main() {
 	w.ShowAndRun()
 }
 
-// render rebuilds the list in config order, showing only the items that are
-// selected in cfg. Items with errors are shown as unavailable.
-func render(list *fyne.Container, cfg core.Config, items []core.Item) {
+// render rebuilds the list in config order, showing only the items selected in cfg.
+// Items with errors show "unavailable"; kept values from an earlier fetch show "stale".
+func render(list *fyne.Container, cfg core.Config, items []core.Item, stale map[string]bool) {
 	byID := map[string]core.Item{}
 	for _, it := range items {
 		byID[it.Group+"|"+it.ID] = it
@@ -146,7 +170,7 @@ func render(list *fyne.Container, cfg core.Config, items []core.Item) {
 		}
 		list.Add(widget.NewLabelWithStyle(src.Title, fyne.TextAlignLeading, fyne.TextStyle{Bold: true}))
 		for _, it := range rows {
-			list.Add(itemRow(it))
+			list.Add(itemRow(it, stale[it.Group+"|"+it.ID]))
 		}
 		list.Add(widget.NewSeparator())
 	}
@@ -155,7 +179,7 @@ func render(list *fyne.Container, cfg core.Config, items []core.Item) {
 
 // itemRow: name on the left, value on the right. The value wraps instead of
 // running off the screen, so nothing needs horizontal scrolling.
-func itemRow(it core.Item) fyne.CanvasObject {
+func itemRow(it core.Item, stale bool) fyne.CanvasObject {
 	name := widget.NewLabel(it.Label)
 	name.Wrapping = fyne.TextWrapWord
 
@@ -163,10 +187,15 @@ func itemRow(it core.Item) fyne.CanvasObject {
 	style := fyne.TextStyle{}
 	if it.Err != nil {
 		text, style.Italic = "unavailable", true
-	} else if it.Kind == "crypto" {
-		text = fmtUSD(it.USD) + " / " + notify.FmtNum(it.Rial, 0) + " rial"
 	} else {
-		text = notify.FmtNum(it.Live, 0)
+		if it.Kind == "crypto" {
+			text = fmtUSD(it.USD) + " / " + notify.FmtNum(it.Rial, 0) + " rial"
+		} else {
+			text = notify.FmtNum(it.Live, 0)
+		}
+		if stale {
+			text += " (stale)"
+		}
 	}
 	value := widget.NewLabelWithStyle(text, fyne.TextAlignTrailing, style)
 	value.Wrapping = fyne.TextWrapWord

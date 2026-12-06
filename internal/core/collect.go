@@ -5,8 +5,10 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"os"
 	"strconv"
@@ -139,7 +141,7 @@ func fetchDoc(ctx context.Context, client *http.Client, hc HTTPConfig, src Sourc
 		if err == nil {
 			return doc, nil
 		}
-		if !isServerError(err) || attempt == maxAttempts {
+		if !isRetryable(err) || attempt == maxAttempts {
 			break
 		}
 		dbg("source %q: attempt %d/%d failed (%v), retrying in 5s", src.Name, attempt, maxAttempts, err)
@@ -152,9 +154,21 @@ func fetchDoc(ctx context.Context, client *http.Client, hc HTTPConfig, src Sourc
 	return nil, err
 }
 
-// isServerError reports whether err came from an HTTP 5xx status.
-func isServerError(err error) bool {
-	return err != nil && strings.HasPrefix(err.Error(), "http status 5")
+// isRetryable reports whether an error is transient: a 5xx response,
+// a timeout, or a dropped connection. Client errors (4xx) are not retried.
+func isRetryable(err error) bool {
+	if err == nil {
+		return false
+	}
+	msg := err.Error()
+	if strings.HasPrefix(msg, "http status 5") {
+		return true
+	}
+	var ne net.Error
+	if errors.As(err, &ne) {
+		return true
+	}
+	return strings.Contains(msg, "connection reset") || strings.Contains(msg, "EOF")
 }
 
 func parseItem(doc *html.Node, slug, kind string, it *Item) error {

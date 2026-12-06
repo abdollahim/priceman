@@ -14,7 +14,7 @@ import (
 )
 
 const (
-	prefSnapshot = "snapshot.v1"   // JSON: timestamp and numbers only
+	prefSnapshot = "snapshot.v1"     // JSON: timestamp and numbers only
 	prefRefresh  = "refresh.minutes" // allowed values in allowedRefresh
 	minManualGap = 3 * time.Minute
 )
@@ -30,6 +30,7 @@ type storedItem struct {
 	USD   float64 `json:"usd,omitempty"`
 	Rial  float64 `json:"rial,omitempty"`
 	Err   bool    `json:"err,omitempty"`
+	Stale bool    `json:"stale,omitempty"` // last good value, kept because the latest fetch failed
 }
 
 type storedSnapshot struct {
@@ -48,15 +49,46 @@ func refreshMinutes(p fyne.Preferences) int {
 	return 10
 }
 
-func saveSnapshot(p fyne.Preferences, at time.Time, items []core.Item) {
-	s := storedSnapshot{At: at.Unix()}
-	for _, it := range items {
-		s.Items = append(s.Items, storedItem{
-			ID: it.ID, Group: it.Group,
-			Live: it.Live, USD: it.USD, Rial: it.Rial,
-			Err: it.Err != nil,
-		})
+func readStored(p fyne.Preferences) storedSnapshot {
+	var s storedSnapshot
+	raw := p.StringWithFallback(prefSnapshot, "")
+	if raw != "" {
+		_ = json.Unmarshal([]byte(raw), &s)
 	}
+	return s
+}
+
+// buildSnapshot merges a fresh fetch with the previous snapshot. If an item fails
+// this time, its last good value is kept and marked stale, so a failed source
+// never erases known prices.
+func buildSnapshot(p fyne.Preferences, fresh []core.Item, now time.Time) storedSnapshot {
+	old := map[string]storedItem{}
+	for _, si := range readStored(p).Items {
+		if !si.Err {
+			old[si.Group+"|"+si.ID] = si
+		}
+	}
+
+	out := storedSnapshot{At: now.Unix()}
+	for _, it := range fresh {
+		k := it.Group + "|" + it.ID
+		if it.Err == nil {
+			out.Items = append(out.Items, storedItem{
+				ID: it.ID, Group: it.Group, Live: it.Live, USD: it.USD, Rial: it.Rial,
+			})
+			continue
+		}
+		if o, ok := old[k]; ok {
+			o.Stale = true
+			out.Items = append(out.Items, o)
+		} else {
+			out.Items = append(out.Items, storedItem{ID: it.ID, Group: it.Group, Err: true})
+		}
+	}
+	return out
+}
+
+func saveSnapshot(p fyne.Preferences, s storedSnapshot) {
 	b, err := json.Marshal(s)
 	if err != nil {
 		return
@@ -65,19 +97,13 @@ func saveSnapshot(p fyne.Preferences, at time.Time, items []core.Item) {
 }
 
 // loadSnapshot returns the stored snapshot if it is well formed. Labels and kinds
-// come from defaultConfig(), so the stored data can only fill known items.
-func loadSnapshot(p fyne.Preferences, base core.Config) (time.Time, []core.Item, bool) {
-	raw := p.StringWithFallback(prefSnapshot, "")
-	if raw == "" {
-		return time.Time{}, nil, false
-	}
-	var s storedSnapshot
-	if err := json.Unmarshal([]byte(raw), &s); err != nil {
-		return time.Time{}, nil, false
-	}
+// come from defaultConfig(), so stored data can only fill known items.
+// The stale map marks items whose value is kept from an earlier fetch.
+func loadSnapshot(p fyne.Preferences, base core.Config) (time.Time, []core.Item, map[string]bool, bool) {
+	s := readStored(p)
 	at := time.Unix(s.At, 0)
-	if s.At <= 0 || at.After(time.Now().Add(time.Minute)) {
-		return time.Time{}, nil, false // bad or future timestamp: treat as no snapshot
+	if s.At <= 0 || len(s.Items) == 0 || at.After(time.Now().Add(time.Minute)) {
+		return time.Time{}, nil, nil, false
 	}
 
 	known := map[string]core.Item{}
@@ -94,8 +120,10 @@ func loadSnapshot(p fyne.Preferences, base core.Config) (time.Time, []core.Item,
 	}
 
 	var items []core.Item
+	stale := map[string]bool{}
 	for _, si := range s.Items {
-		it, ok := known[si.Group+"|"+si.ID]
+		k := si.Group + "|" + si.ID
+		it, ok := known[k]
 		if !ok {
 			continue // unknown entry: ignored
 		}
@@ -104,12 +132,32 @@ func loadSnapshot(p fyne.Preferences, base core.Config) (time.Time, []core.Item,
 		} else {
 			it.Live, it.USD, it.Rial = si.Live, si.USD, si.Rial
 		}
+		if si.Stale {
+			stale[k] = true
+		}
 		items = append(items, it)
 	}
 	if len(items) == 0 {
-		return time.Time{}, nil, false
+		return time.Time{}, nil, nil, false
 	}
-	return at, items, true
+	return at, items, stale, true
+}
+
+// failedSources lists the titles of sources where at least one item failed.
+func failedSources(cfg core.Config, items []core.Item) []string {
+	failed := map[string]bool{}
+	for _, it := range items {
+		if it.Err != nil {
+			failed[it.Group] = true
+		}
+	}
+	var out []string
+	for _, src := range cfg.Sources {
+		if failed[src.Name] {
+			out = append(out, src.Title)
+		}
+	}
+	return out
 }
 
 // agoText describes how long ago a time was, in short form.
