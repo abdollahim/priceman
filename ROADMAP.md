@@ -2,7 +2,10 @@
 
 Status key: ✅ done · 🟡 in progress · ⬜ planned
 
-Current release: **v0.16.1**. Platforms: Linux headless service (VPS), Windows desktop, Android.
+Current release: **v0.16.2**. Platforms: Linux headless service (VPS), Windows desktop, Android.
+
+Rule: one sub-version at a time. Each sub-version is one release with its own changelog section.
+Items move to section 1 when their release is tagged.
 
 ---
 
@@ -16,6 +19,7 @@ Current release: **v0.16.1**. Platforms: Linux headless service (VPS), Windows d
 - ✅ Performance chart series parser (`FetchSeries`, Highcharts data block)
 - ✅ Car catalog from digikalacars JSON API (`FetchCars`), with condition, stock, body type, seats, colors
 - ✅ Logging with independent `debug` and file switches
+- ✅ Retry on timeouts and dropped connections, not only HTTP 5xx (v0.16.1)
 
 ### 1.2 Telegram / Bale delivery (`internal/notify`, `cmd/headless`)
 - ✅ Price message formatter with footer (updated / next)
@@ -63,11 +67,15 @@ Current release: **v0.16.1**. Platforms: Linux headless service (VPS), Windows d
 - ✅ Fetch on open only when the snapshot is older than the interval (v0.16.0)
 - ✅ Refresh interval setting: 10, 30 or 60 minutes (v0.16.0)
 - ✅ Manual Refresh limited to once every 3 minutes, with countdown (v0.16.0)
+- ✅ Last good values kept and marked "(stale)" when a fetch fails (v0.16.1)
+- ✅ Status line names the sources that failed in the last fetch (v0.16.1)
 
 ### 1.6 Release and repo
-- ✅ Git tags v0.1.0 and v0.5.0 to v0.16.1; GitHub releases for each
+- ✅ Git tags v0.1.0 and v0.5.0 to v0.16.2; GitHub releases for each
 - ✅ `build.ps1` builds desktop, headless and Android for the current commit
 - ✅ `publish.ps1` builds and publishes only unpublished tags, from each tag's commit
+- ✅ Release notes with the changelog section, commit, build time, SHA-256 checksums and compare link (v0.16.2)
+- ✅ `publish.ps1 -NotesOnly` rewrites notes of existing releases without rebuilding (v0.16.2)
 - ✅ Secrets kept out of the repo (`config.json` ignored); history scanned for tokens and chat IDs
 - ✅ Public repo; private contact email in git identity
 
@@ -75,10 +83,50 @@ Current release: **v0.16.1**. Platforms: Linux headless service (VPS), Windows d
 
 ## 2. Next up (near term)
 
-Each block is one release, in order. Finished releases are removed from here and
-recorded in section 1 and in `CHANGELOG.md`.
+Each block is one release, in order. Finished releases are removed from here and recorded in section 1 and in `CHANGELOG.md`.
 
-### v0.17.0: Android, price alerts
+### v0.17.0: Server snapshot endpoint (VPS hub)
+- ⬜ Read-only HTTPS endpoints: `/v1/health` and `/v1/snapshot`
+- ⬜ Snapshot JSON carries a `schema` version and a `generated_at` time, so apps can detect changes
+- ⬜ `server` config block: enabled, listen address, read token; HTTPS is provided by a reverse proxy (for example Caddy)
+- ⬜ Bearer read token, compared in constant time; rotating it is a config change
+- ⬜ Per-token and per-IP rate limit
+- ⬜ Health reports snapshot age and the last error per source
+
+### v0.17.1: Signed requests and encrypted responses
+- ⬜ Each request carries a timestamp and a random nonce, signed with HMAC-SHA256 over method, path, timestamp and nonce
+- ⬜ Requests outside a ±60 second window are rejected; nonces are cached so a captured request cannot be replayed
+- ⬜ Snapshot response encrypted with AES-GCM; the client decrypts it in memory only
+- ⬜ Documented limit: any key shipped inside the APK can be extracted. This raises the effort for scraping and blocks simple replay; rate limits and revocation are the real controls
+
+### v0.17.2: Release mirror on the server
+- ⬜ Scheduled check of GitHub releases (interval in server config)
+- ⬜ Download new assets to `releases/<version>/` and verify each file against the SHA-256 digest from the GitHub API
+- ⬜ `latest` pointer updated only after verification
+- ⬜ Keep the newest N versions (configurable), prune older ones
+- ⬜ `/v1/release/latest`: version, notes summary, file names, sizes and SHA-256 values
+- ⬜ `/v1/release/files/<name>`: serves a mirrored file
+
+### v0.18.0: Android source setting (Server, Direct, Auto)
+- ⬜ Server address is a DNS name built into the app (for example `dl.pricewatch.ir`); when the server IP changes, only the DNS record changes, not the app
+- ⬜ Settings: Auto, Server or Direct
+- ⬜ Auto uses the server, and falls back to Direct when the server is unreachable or its snapshot is older than three intervals
+- ⬜ Status line shows the source used
+
+### v0.18.1: Android update check (notify only)
+- ⬜ Check once a day on start, and on "Check for updates" in Settings
+- ⬜ Compare the installed version with `/v1/release/latest`
+- ⬜ Dialog shows the new version, a short summary and a Download button
+- ⬜ First version opens the file URL in the browser; the app never downloads or installs by itself
+- ⬜ Verify the SHA-256 of a downloaded APK before the user opens it (requires an in-app download step)
+- ⬜ Store build flag turns the update check off
+
+### v0.19.0: Desktop source setting and update check
+- ⬜ Same source choice as Android (Auto, Server, Direct)
+- ⬜ Same update check; the dialog downloads the exe to the Downloads folder, verifies SHA-256 and opens the folder
+- ⬜ The running program is never replaced by itself
+
+### v0.20.0: Price alerts
 - ⬜ Per-item alert thresholds (for example USD crosses 300 or 350 thousand toman)
 - ⬜ Detect a crossing between two snapshots (above or below)
 - ⬜ Device notification on crossing, once per crossing, not repeated every refresh
@@ -87,6 +135,19 @@ recorded in section 1 and in `CHANGELOG.md`.
 ---
 
 ## 3. Later
+
+### Server: generic sources
+- ⬜ Source adapter interface on the server: HTML by element (today's tgju), JSON API by path, each mapped to the snapshot schema
+- ⬜ Per-source configuration on the server: enable, disable and map each item without changing code
+- ⬜ Conformance tests per adapter, using saved pages or responses
+- ⬜ Source health per adapter: last success, last error, shown in `/v1/health`
+- ⬜ Schema versioning, so a new source field does not break old apps
+
+### Server: operations
+- ⬜ Health log line per cycle (sources ok / failed)
+- ⬜ Hot-reload of server config on change, or a documented restart
+- ⬜ Backups of the mirror directory and config
+- ⬜ Monitoring of the health endpoint from outside the VPS
 
 ### Android background and battery
 - ⬜ Background refresh with Android WorkManager (periodic, minimum 15 minutes by OS rule)
@@ -106,12 +167,17 @@ recorded in section 1 and in `CHANGELOG.md`.
 - ⬜ Persian UI language option; right-to-left layout for Persian labels
 - ⬜ App icon set at all densities; splash screen
 - ⬜ Launcher name and metadata: app-id, version code, version name
+- ⬜ Store build flag: no update check, no direct APK download, store update path only
 - ⬜ Release signing with a keystore kept outside the repo (never committed)
 - ⬜ Privacy policy: the app stores settings on the device and sends no personal data
 - ⬜ Google Play listing: screenshots, description, content rating, data safety form
 - ⬜ Target SDK and permissions review (only `INTERNET`, plus notification permission on Android 13+)
 - ⬜ Test on several devices and Android versions; crash reporting off by default
 - ⬜ Turn off cloud backup of app data (`allowBackup=false`); needs manifest support in the packager
+
+### Legal and data use (before any public distribution of data)
+- ⬜ Review the terms of use of tgju.org and digikalacars.com for redistribution through your own server and apps
+- ⬜ Decide whether the server API is public, token-gated, or limited to your own apps
 
 ### Desktop
 - ⬜ Settings window: per-item checkboxes, writing `enabled` back to `config.json` with `json.MarshalIndent`
@@ -120,8 +186,6 @@ recorded in section 1 and in `CHANGELOG.md`.
 - ⬜ Persian UI option; nicer card and typography styling
 
 ### Headless service
-- ⬜ Hot-reload `config.json` on change, or a documented restart
-- ⬜ Health log line per cycle (sources ok / failed)
 - ⬜ Optional `-config` flag to choose the config path
 
 ### Security (all platforms)
@@ -129,8 +193,8 @@ recorded in section 1 and in `CHANGELOG.md`.
 - ⬜ Reject unknown or missing fields where they matter, and report them in the log
 - ⬜ Check that the config file is not world-readable on Linux and Windows
 - ⬜ Verify downloaded data size and content type before parsing (partly done with body limits)
-- ⬜ Publish SHA-256 checksums with each release
 - ⬜ Dependency review: `go list -m -u all` and `govulncheck` before each release
+- ⬜ Token rotation procedure, and a way to revoke one token without changing the others
 
 ### Release process
 - ⬜ CI workflow: build and test on every push (GitHub Actions)
@@ -139,20 +203,24 @@ recorded in section 1 and in `CHANGELOG.md`.
 
 ---
 
-## 4. Android security design
+## 4. Security design
 
-Goal: a user cannot change behavior by editing files on the device, and the app holds no secrets.
+Goal: a user cannot change behavior by editing files on the device, the app holds no secrets that matter, and the server data is not free to scrape.
 
-- **No secrets on the phone.** The phone never holds a bot token or chat ID. Telegram and Bale sending stays on the VPS.
+- **No secrets on the phone for messaging.** The phone never holds a bot token or chat ID. Telegram and Bale sending stays on the VPS.
 - **Settings in private app storage.** Preferences live in the app sandbox, not in a file a user can open. Done in v0.15.0; values are not encrypted, so a rooted device can read them.
 - **Validated input.** Settings are read through typed code with allow-lists: only source and item IDs from `defaultConfig()` are read, and unknown keys are ignored.
 - **Signed APK.** Release builds use one keystore, kept outside the repo. Updates must be signed by the same key.
-- **Minimal permissions.** `INTERNET`, plus `POST_NOTIFICATIONS` on Android 13+.
-- **No cleartext traffic.** All sources are HTTPS; the network security config refuses cleartext.
+- **Minimal permissions.** `INTERNET`, plus `POST_NOTIFICATIONS` on Android 13+. Install permission only if the in-app installer is ever added.
+- **No cleartext traffic.** All sources and the server are HTTPS; the network security config refuses cleartext.
+- **Server address by name.** The app uses a DNS name. The server IP never appears in the app or the repo.
+- **Server data in transit and in the response.** TLS for transport (v0.17.0), signed requests and encrypted responses (v0.17.1). The key in the APK can be extracted, so this limits casual scraping and replay; it does not stop a determined reverse engineer.
+- **Read-only server API for apps.** Apps can only read. Nothing in the app can change server state.
+- **Checksums before install.** Downloaded files are verified against the SHA-256 digest from the server manifest before they are opened.
 - **No exported components** unless required.
 - **Safe parsing.** Unexpected HTML or JSON fails cleanly; a bad response never overwrites the last good snapshot.
 - **No debug logging of settings or responses** in release builds. Release mode is used for the APK since v0.14.2.
-- **Rooted devices.** The app cannot fully stop a rooted device from editing its sandbox. The design limits the damage: no secrets are stored there, and the snapshot is display data only.
+- **Rooted devices.** The app cannot fully stop a rooted device from editing its sandbox or reading its keys. The design limits the damage: no messaging secrets are stored there, and the data is display data only.
 
 ---
 
@@ -163,6 +231,9 @@ Goal: a user cannot change behavior by editing files on the device, and the app 
 3. **Store target:** Google Play only, or also direct APK download from GitHub?
 4. **Language:** English only for store v1, or Persian UI from the start?
 5. **32-bit devices:** keep arm64 only, or add a separate armv7 APK as a second file?
+6. **Server access:** public read API, token-gated, or only for your own apps?
+7. **Server behind a CDN proxy** (for example Cloudflare, which also hides the origin IP), or direct to the VPS?
+8. **Update notes in the app:** show the full changelog section, or only the first lines?
 
 ---
 

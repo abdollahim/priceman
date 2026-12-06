@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.16.2] - 2026-12-06
+### Changed
+- Release notes include the changelog section for that version, the commit and build time, SHA-256 checksums of each file, and a compare link to the previous release
+- `publish.ps1 -NotesOnly` rewrites the notes of existing releases without rebuilding or uploading files
+
 ## [0.16.1] - 2026-12-06
 ### Fixed
 - Network timeouts and dropped connections are retried, not only HTTP 5xx
