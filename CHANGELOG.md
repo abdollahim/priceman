@@ -8,7 +8,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
 ### Changed
 - Product renamed to Priceman: repository, Go module, binary names, window titles, About text and version output
 - Release assets are named `priceman-desktop-<version>.exe`, `priceman-headless-<version>-linux-amd64` and `priceman-android-<version>-arm64.apk`
-- Older releases keep their `pricewatch-*` asset names
+- Older releases keep their `priceman-*` asset names
 
 ## [0.16.2] - 2026-12-06
 ### Changed

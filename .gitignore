@@ -7,8 +7,8 @@ config.json
 
 # binaries
 *.exe
-pricewatch-headless
-pricewatch-headless-linux
+priceman-headless
+priceman-headless-linux
 
 # logs
 logs/

@@ -18,7 +18,7 @@ import (
 )
 
 func main() {
-	a := app.NewWithID("com.pricewatch.android")
+	a := app.NewWithID("com.priceman.android")
 	w := a.NewWindow("Priceman")
 	w.Resize(fyne.NewSize(400, 760))
 	base := defaultConfig()
