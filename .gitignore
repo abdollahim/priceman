@@ -2,15 +2,18 @@
 config.json
 *.env
 
-# build output
+# build output (local only, never committed)
 /dist/
 
-# binaries
+# binaries built by the scripts, any version or commit suffix
 *.exe
-priceman-headless
-priceman-headless-linux
-pricewatch-headless
-pricewatch-headless-linux
+priceman-*
+pricewatch-*
+*.apk
+
+# test images and local services folder
+*_test.png
+/services/
 
 # logs
 logs/
@@ -20,11 +23,3 @@ logs/
 /vendor/
 .idea/
 .vscode/
-
-*_test.pngservices/
-
-# services
-/services/
-
-# android files
-*.apk
