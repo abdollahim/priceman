@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.16.1] - 2026-12-06
+### Fixed
+- Network timeouts and dropped connections are retried, not only HTTP 5xx
+- A failed fetch keeps the last good value (marked "stale") instead of showing "unavailable"
+- Status line names the sources that failed in the last fetch
+
 ## [0.16.0] - 2026-12-05
 ### Added
 - Android app shows the stored snapshot on open, with the last-updated time and its age

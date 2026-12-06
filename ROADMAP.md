@@ -2,7 +2,7 @@
 
 Status key: ✅ done · 🟡 in progress · ⬜ planned
 
-Current release: **v0.16.0**. Platforms: Linux headless service (VPS), Windows desktop, Android.
+Current release: **v0.16.1**. Platforms: Linux headless service (VPS), Windows desktop, Android.
 
 ---
 
@@ -65,7 +65,7 @@ Current release: **v0.16.0**. Platforms: Linux headless service (VPS), Windows d
 - ✅ Manual Refresh limited to once every 3 minutes, with countdown (v0.16.0)
 
 ### 1.6 Release and repo
-- ✅ Git tags v0.1.0 and v0.5.0 to v0.16.0; GitHub releases for each
+- ✅ Git tags v0.1.0 and v0.5.0 to v0.16.1; GitHub releases for each
 - ✅ `build.ps1` builds desktop, headless and Android for the current commit
 - ✅ `publish.ps1` builds and publishes only unpublished tags, from each tag's commit
 - ✅ Secrets kept out of the repo (`config.json` ignored); history scanned for tokens and chat IDs
