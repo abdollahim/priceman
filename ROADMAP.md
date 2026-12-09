@@ -145,6 +145,14 @@ Each block is one release, in order. Finished releases are removed from here and
 - ⬜ Device notification on crossing, once per crossing, not repeated every refresh
 - ⬜ Alert list in settings; enable or disable each alert
 
+### v0.20.1: Change indicators on values (all apps)
+- ⬜ Compare each new value with the latest stored snapshot value
+- ⬜ Show an arrow up or down next to the value when it changed (Android, desktop, and the Telegram price message)
+- ⬜ Show the previous value on hover (desktop) or as a small line under the value (Android)
+- ⬜ Flash the whole value section green (rise) or red (fall) once when a new fetch changes it, then return to normal
+- ⬜ Changes under a small threshold (for example 0.05%) show no arrow, to avoid noise from rounding
+- ⬜ Respect the reduced-motion system setting: no flash, arrow only
+
 ### v0.21.0: Modern Android UI (after server work)
 - ⬜ Custom theme: dark and light following the system, type scale, spacing rules
 - ⬜ Bottom navigation: Prices, Charts, Cars, Settings
@@ -153,6 +161,13 @@ Each block is one release, in order. Finished releases are removed from here and
 - ⬜ Friendly status text ("Updated 2 min ago")
 - ⬜ App icon set at all densities, splash screen
 - ⬜ Decision recorded: Fyne custom look (default) or native Kotlin UI for the store version
+
+### v0.22.0: Android TV app
+- ⬜ Separate build target for Android TV, Android 11 (API 30) or later
+- ⬜ Leanback launcher entry and a TV-friendly layout: large text, focus highlight, D-pad navigation
+- ⬜ Reuses the same snapshot and source logic (Auto, Server, Direct) from the phone app
+- ⬜ No settings screen on TV beyond source choice and refresh interval; selection stays on the phone
+- ⬜ Decision recorded: separate APK from the phone build, released from the same tag
 
 ---
 
@@ -259,6 +274,7 @@ Goal: a user cannot change behavior by editing files on the device, the app hold
 8. **Update notes in the app:** show the full changelog section, or only the first lines?
 9. **Android UI approach:** Fyne custom look, or a native Kotlin UI for the store version?
 10. **Statistics opt-out:** is it opt-in, or opt-out with a clear switch in settings?
+11. TV app store target (Google Play for TV, or sideload only).
 
 ---
 
