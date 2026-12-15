@@ -68,7 +68,7 @@ Copy `config.example.json` to `config.json` and fill in:
 - `telegram.provider`: `"telegram"` or `"bale"`. Selects the Bot API host.
 - `telegram.api_base`: optional override of the API host, empty by default
 - `telegram.token`: bot token for the selected provider
-- `telegram.recipients`: each with `chat_id`, `interval_minutes`, `charts` and `cars` flags
+- `telegram.recipients`: each with `name`, `chat_id`, `interval_minutes`, `charts` and `cars` flags
 - `interval_minutes`: how often data is fetched from the sources
 - `fetch_pacing`: `min_gap_seconds` and `max_gap_seconds`. Sources are fetched one at a time with a random pause in this range, so the sites do not see a burst of requests each interval.
 - `chart_schedule`: `enabled`, `times` (for example `["10:00", "22:00"]`) and `timezone`

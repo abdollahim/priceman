@@ -24,7 +24,7 @@
     "provider": "bale",
     "api_base": "",
     "recipients": [
-      {"chat_id": "XXXXXXXXXXX", "interval_minutes": 30, "charts": true, "cars": true}
+      {"name": "User_1", "chat_id": "XXXXXXXXXXX", "interval_minutes": 30, "charts": true, "cars": true}
     ],
     "token_env": "TELEGRAM_TOKEN",
     "token": "XXXXXXXXXXXXXXX:XXXXXXXX-XXXXXXXXXXXXXXXXXXXXXXXX"

@@ -41,18 +41,18 @@ func sendDue(cfg core.Config, token string) {
 		// Prices: clock-aligned per recipient interval.
 		if key, due := alignedDue(now, r.IntervalMinutes, lastPriceSlot[r.ChatID]); due {
 			if sent, err := notify.Send(base, token, r.ChatID, s.PriceMsg); err != nil {
-				core.Error("price to %s: %v", r.ChatID, err)
+				core.Error("price to %s: %v", who(r), err)
 			} else {
 				lastPriceSlot[r.ChatID] = key
-				core.Info("price sent to %s: %s", r.ChatID, sent)
+				core.Info("price sent to %s: %s", who(r), sent)
 			}
 		}
 
 		// Charts: fixed times from chart_schedule.
 		if r.Charts && cfg.ChartSchedule.Enabled {
 			if key, due := timeSlotDue(now.In(chartLoc), cfg.ChartSchedule.Times, lastChartSlot[r.ChatID]); due {
-				core.Info("chart slot %s to %s", key, r.ChatID)
-				sendChartGroups(base, token, r.ChatID, s.Charts)
+				core.Info("chart slot %s to %s", key, who(r))
+				sendChartGroups(base, token, r, s.Charts)
 				lastChartSlot[r.ChatID] = key
 			}
 		}
@@ -60,10 +60,18 @@ func sendDue(cfg core.Config, token string) {
 		// Cars: fixed times from cars.times.
 		if r.Cars && cfg.Cars.Enabled && s.CarsOK {
 			if key, due := timeSlotDue(now.In(carLoc), cfg.Cars.Times, lastCarSlot[r.ChatID]); due {
-				core.Info("car slot %s to %s", key, r.ChatID)
-				sendCarsSnapshot(base, token, r.ChatID, s)
+				core.Info("car slot %s to %s", key, who(r))
+				sendCarsSnapshot(base, token, r, s)
 				lastCarSlot[r.ChatID] = key
 			}
 		}
 	}
+}
+
+// who returns "name (chat_id)" for logs, or just the chat ID if no name is set.
+func who(r core.Recipient) string {
+	if r.Name == "" {
+		return r.ChatID
+	}
+	return r.Name + " (" + r.ChatID + ")"
 }

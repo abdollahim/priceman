@@ -44,6 +44,7 @@ type HTTPConfig struct {
 }
 
 type Recipient struct {
+	Name            string `json:"name"`
 	ChatID          string `json:"chat_id"`
 	IntervalMinutes int    `json:"interval_minutes"`
 	Charts          bool   `json:"charts"`

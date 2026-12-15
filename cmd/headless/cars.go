@@ -10,7 +10,7 @@ const carsPerMessage = 10
 
 // sendCarsSnapshot splits the stored car list into messages of carsPerMessage items
 // and sends them in order. Numbering continues across messages.
-func sendCarsSnapshot(base, token, chatID string, s Snapshot) {
+func sendCarsSnapshot(base, token string, r core.Recipient, s Snapshot) {
 	total := len(s.Cars)
 	for start := 0; start < total; start += carsPerMessage {
 		end := start + carsPerMessage
@@ -20,12 +20,12 @@ func sendCarsSnapshot(base, token, chatID string, s Snapshot) {
 		chunk := s.Cars[start:end]
 		msg := notify.FormatCars(chunk, s.FetchedAt, start+1, start == 0)
 
-		sent, err := sendTextRetry(base, token, chatID, msg, 3)
+		sent, err := sendTextRetry(base, token, r.ChatID, msg, 3)
 		if err != nil {
-			core.Error("cars part %d-%d to %s: %v", start+1, end, chatID, err)
+			core.Error("cars part %d-%d to %s: %v", start+1, end, who(r), err)
 			continue
 		}
-		core.Info("cars sent: %d-%d of %d to %s (%s)", start+1, end, total, chatID, sent)
+		core.Info("cars sent: %d-%d of %d to %s (%s)", start+1, end, total, who(r), sent)
 	}
 }
 

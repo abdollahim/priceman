@@ -26,7 +26,7 @@ func sendPhotoRetry(base, token, chatID string, png []byte, caption string, atte
 }
 
 // sendChartGroups renders the stored charts, one grid image per group, and sends them to one chat.
-func sendChartGroups(base, token, chatID string, charts []ChartSeries) {
+func sendChartGroups(base, token string, r core.Recipient, charts []ChartSeries) {
 	var order []string
 	groups := map[string][]ChartSeries{}
 	for _, c := range charts {
@@ -60,10 +60,10 @@ func sendChartGroups(base, token, chatID string, charts []ChartSeries) {
 			continue
 		}
 		caption := title + "\n" + strings.Join(lines, "\n")
-		if err := sendPhotoRetry(base, token, chatID, png, caption, 3); err != nil {
-			core.Error("chart group %s to %s: %v", g, chatID, err)
+		if err := sendPhotoRetry(base, token, r.ChatID, png, caption, 3); err != nil {
+			core.Error("chart group %s to %s: %v", g, who(r), err)
 			continue
 		}
-		core.Info("chart group sent: %s to %s", g, chatID)
+		core.Info("chart group sent: %s to %s", g, who(r))
 	}
 }
