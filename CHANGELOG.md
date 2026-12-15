@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.16.5] - 2026-12-14
+### Changed
+- Price sources, charts and cars are fetched one at a time with a random pause between them (`fetch_pacing`), instead of a burst at each interval
+- Snapshot is stored only after the whole cycle completes
+
 ## [0.16.4] - 2026-12-06
 ### Changed
 - Desktop app ID is `com.priceman.desktop`; notifications, tray menu and window text use Priceman

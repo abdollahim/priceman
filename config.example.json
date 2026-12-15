@@ -2,6 +2,10 @@
   "debug": true,
   "log": { "enabled": false, "path": "/var/log/priceman/service.log" },
   "interval_minutes": 20,
+  "fetch_pacing": {
+    "min_gap_seconds": 5,
+    "max_gap_seconds": 15
+  },
   "skip_days": ["friday"],
   "active_hours": {
     "enabled": true,

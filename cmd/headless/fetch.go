@@ -10,14 +10,34 @@ import (
 )
 
 // fetchAll fetches prices, charts and cars in one cycle and stores the snapshot.
-// If a single source fails, its previous data is kept so the snapshot stays complete.
+// Sources are fetched one at a time with a random pause between them, so tgju
+// and digikalacars never see a burst of requests. If a single source fails,
+// its previous data is kept so the snapshot stays complete.
 func fetchAll(ctx context.Context, cfg core.Config) {
 	prev := getSnapshot()
 	client := &http.Client{Timeout: time.Duration(cfg.HTTP.TimeoutSeconds) * time.Second}
+	pace := cfg.FetchPacing.Pacing()
 
-	// 1. Prices.
+	first := true
+	waitBetween := func() bool {
+		if first {
+			first = false
+			return ctx.Err() == nil
+		}
+		return pace.Wait(ctx) == nil
+	}
+
+	// 1. Prices, one source at a time.
 	start := time.Now()
-	items := core.Collect(ctx, cfg)
+	var items []core.Item
+	for _, src := range cfg.Sources {
+		if !waitBetween() {
+			return
+		}
+		single := cfg
+		single.Sources = []core.SourceConfig{src}
+		items = append(items, core.Collect(ctx, single)...)
+	}
 	finished := time.Now()
 	info := core.RunInfo{
 		StartedAt: start,
@@ -31,7 +51,7 @@ func fetchAll(ctx context.Context, cfg core.Config) {
 		PriceMsg:  notify.Format(items) + notify.Footer(info),
 	}
 
-	// 2. Charts.
+	// 2. Charts, one at a time.
 	prevCharts := map[string]ChartSeries{}
 	for _, c := range prev.Charts {
 		prevCharts[c.ID] = c
@@ -39,6 +59,9 @@ func fetchAll(ctx context.Context, cfg core.Config) {
 	for _, c := range cfg.Charts {
 		if !c.Enabled {
 			continue
+		}
+		if !waitBetween() {
+			return
 		}
 		series, err := core.FetchSeries(ctx, client, cfg.HTTP, c.URL, c.Chart)
 		if err != nil {
@@ -57,6 +80,9 @@ func fetchAll(ctx context.Context, cfg core.Config) {
 
 	// 3. Cars.
 	if cfg.Cars.Enabled && cfg.Cars.URL != "" {
+		if !waitBetween() {
+			return
+		}
 		cars, err := core.FetchCars(ctx, client, cfg.HTTP, cfg.Cars.URL, cfg.Cars.Limit)
 		if err != nil {
 			core.Error("cars: %v", err)

@@ -1,6 +1,8 @@
 // internal/core/config.go
 package core
 
+import "time"
+
 type ActiveHours struct {
 	Enabled  bool   `json:"enabled"`
 	Start    string `json:"start"`    // "HH:MM", e.g. "07:00"
@@ -11,6 +13,7 @@ type ActiveHours struct {
 type Config struct {
 	Debug           bool           	`json:"debug"`
 	IntervalMinutes int            	`json:"interval_minutes"`
+	FetchPacing 	FetchPacing `json:"fetch_pacing"`
 	HTTP            HTTPConfig     	`json:"http"`
 	Telegram        TelegramConfig 	`json:"telegram"`
 	Notifications   NotifyConfig   	`json:"notifications"`
@@ -21,6 +24,11 @@ type Config struct {
 	Charts 			[]ChartConfig 	`json:"charts"`
 	ChartSchedule 	ChartSchedule 	`json:"chart_schedule"`
 	Cars 			CarConfig 		`json:"cars"`
+}
+
+type FetchPacing struct {
+	MinGapSeconds int `json:"min_gap_seconds"`
+	MaxGapSeconds int `json:"max_gap_seconds"`
 }
 
 type LogConfig struct {
@@ -94,4 +102,11 @@ type CarConfig struct {
 	Limit    int      `json:"limit"`
 	Times    []string `json:"times"`
 	Timezone string   `json:"timezone"`
+}
+
+func (f FetchPacing) Pacing() Pacing {
+	return Pacing{
+		MinGap: time.Duration(f.MinGapSeconds) * time.Second,
+		MaxGap: time.Duration(f.MaxGapSeconds) * time.Second,
+	}
 }
