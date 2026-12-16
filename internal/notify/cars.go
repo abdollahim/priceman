@@ -48,7 +48,7 @@ func FormatCars(cars []core.Car, now time.Time, startIndex int, header bool) str
 		}
 		if c.Was > c.Price && c.Price > 0 {
 			fmt.Fprintf(&b, "🏷️ قبل از تخفیف: %s (%s کاهش)\n",
-				fmtNum(c.Was, 0), fmtNum(c.Was-c.Price, 0))
+				FmtNum(c.Was, 0), FmtNum(c.Was-c.Price, 0))
 		}
 		if c.Stock > 0 {
 			fmt.Fprintf(&b, "📦 موجودی: %d\n", c.Stock)

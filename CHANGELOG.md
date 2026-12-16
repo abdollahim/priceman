@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.16.7] - 2026-12-17
+### Fixed
+- Digit grouping is applied everywhere: chart axis labels and captions, car discount line, Android crypto USD values
+- Percentages use one formatter with an explicit sign
+
 ## [0.16.6] - 2026-12-16
 ### Added
 - Each recipient has a `name`, shown in logs with its chat ID

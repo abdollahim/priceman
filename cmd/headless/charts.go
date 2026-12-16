@@ -10,14 +10,14 @@ import (
 )
 
 // sendPhotoRetry retries a photo upload with a growing pause between attempts.
-func sendPhotoRetry(base, token, chatID string, png []byte, caption string, attempts int) error {
+func sendPhotoRetry(base, token string, r core.Recipient, png []byte, caption string, attempts int) error {
 	var err error
 	for i := 1; i <= attempts; i++ {
-		err = notify.SendPhoto(base, token, chatID, png, caption)
+		err = notify.SendPhoto(base, token, r.ChatID, png, caption)
 		if err == nil {
 			return nil
 		}
-		core.Info("chart send to %s attempt %d/%d failed: %v", chatID, i, attempts, err)
+		core.Info("chart send to %s attempt %d/%d failed: %v", who(r), i, attempts, err)
 		if i < attempts {
 			time.Sleep(time.Duration(i*5) * time.Second)
 		}
@@ -50,8 +50,9 @@ func sendChartGroups(base, token string, r core.Recipient, charts []ChartSeries)
 		lines := make([]string, 0, len(items))
 		for _, it := range items {
 			panels = append(panels, notify.Panel{Title: it.Title, Points: it.Series.Points})
-			lines = append(lines, fmt.Sprintf("%s: avg %.0f | today %.0f (%+.2f%%)",
-				it.Title, it.Series.Average, it.Series.Today, it.Series.DiffPct))
+			lines = append(lines, fmt.Sprintf("%s: avg %s | today %s (%s)",
+				it.Title, notify.FmtNum(it.Series.Average, 0),
+				notify.FmtNum(it.Series.Today, 0), notify.Percent(it.Series.DiffPct)))
 		}
 
 		png, err := notify.RenderGrid(title, panels, 600, 300)
@@ -60,7 +61,7 @@ func sendChartGroups(base, token string, r core.Recipient, charts []ChartSeries)
 			continue
 		}
 		caption := title + "\n" + strings.Join(lines, "\n")
-		if err := sendPhotoRetry(base, token, r.ChatID, png, caption, 3); err != nil {
+		if err := sendPhotoRetry(base, token, r, png, caption, 3); err != nil {
 			core.Error("chart group %s to %s: %v", g, who(r), err)
 			continue
 		}

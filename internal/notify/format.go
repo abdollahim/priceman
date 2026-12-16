@@ -87,3 +87,18 @@ func Footer(r core.RunInfo) string {
 		r.Finished.Format("15:04:05"),
 		r.NextRun.Format("15:04:05"))
 }
+
+// Group formats a number with thousands separators. decimals controls how many
+// digits follow the decimal point; trailing zeros are removed.
+func Group(f float64, decimals int) string {
+	return FmtNum(f, decimals)
+}
+
+// Percent formats a signed percentage with grouping and two decimals, e.g. +6.68%.
+func Percent(f float64) string {
+	s := FmtNum(f, 2)
+	if f > 0 {
+		s = "+" + s
+	}
+	return s + "%"
+}

@@ -13,6 +13,7 @@ on Windows and Android and sends scheduled messages to Telegram or Bale.
 - Skip days and daily active hours, applied to every message
 - One fetch cycle collects prices, charts and cars together; scheduled messages never fetch
 - Optional file logging
+- Numbers are grouped with separators and percentages carry an explicit sign.
 - `-v` or `-version` prints the version, commit and build time (headless and desktop console builds)
 
 ## Build
